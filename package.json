@@ -16,8 +16,6 @@
     "geo": "node --no-warnings scripts/build-blekinge-geo.ts"
   },
   "dependencies": {
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
     "@types/three": "^0.181.0",
     "exceljs": "^4.4.0",
     "lucide-react": "^1.73.0",

@@ -58,10 +58,10 @@ tills vidare (önskemål: färgerna var för mörka).
 ## Startsidan `/`
 
 - Varumärkets färger och typsnitt som `/foretag`: `sand`-bakgrund, `panel`-text, serif i rubrikerna.
-- Hero och berättelsen i en sektion. **Desktop:** texten till vänster (5/12) och jordklotet sticky till höger (7/12, `100dvh`). **Mobil:** klotet sticky överst (56 dvh) och texten under.
-- Jordklotet (`src/components/story/globe-scene.tsx`): radie 3, low-poly (ikosaeder) med land och hav som färg per triangel, en krans av butiker längs överkanten (lat 52–64°) med framsidan mot kameran. Färger från tokens, MeshStandardMaterial med roughness 0,85–0,95, kameran höjdvinkel 10° och fov 30. Avståndet räknas ur bildformatet så att hela klotet ryms i bild. Klotet är en knapp ("Öppna kartan"): tryck → kameran dyker in (0,75 s) → `/karta`.
+- Rubrik: "Mapsa" (serif, clamp 52–104 px) och orten under i `stone` med en rund väljarknapp (chevron). Orterna i `src/lib/places.ts`.
+- Kartbilden: `aspect-[4/5]` på mobil, `16/10` från 640 px, radie 28 px. Bilderna (`public/orter/<ort>-desktop.webp` 1600×1000, `-mobil.webp` 800×1000) tas ur kartstilen med kameran i `places.ts`; prislapparna placeras med `projectOnImage`. List nertill: ort, antal utövare och svart knapp "Öppna kartan" med pulsring. Tryck: bilden skalas 2,6× på 700 ms och tonar till `#f6f4ef`, sedan `/karta`.
+- "Jag letar efter …": rutor (radie 22 px, vit, ikon i färgad ruta) 3 per rad på mobil, 5 från 640 px, 9 från 1024 px. Antal under namnet, "Snart fler" om inga.
 - Prislappar: `PricePill` (`src/components/price-pill.tsx`), samma markup och CSS (`.mapsa-pin`) som på kartan.
-- Stillbilder: `public/scen/poster-desktop.webp` och `poster-mobil.webp`, med prislapparnas lägen i `src/components/story/poster.ts`. Ta fram nya om klotet ändras (dev-servern plus `window.__mapsaPosterMode`).
 
 ## Kartan `/karta`, mobil
 

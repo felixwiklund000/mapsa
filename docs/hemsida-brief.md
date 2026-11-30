@@ -2,7 +2,7 @@
 
 Lägg filen i repot som `docs/hemsida-brief.md`. Claude Code ska läsa den innan varje steg.
 
-> **Kartan är platt 2D – inga 3D-effekter eller kamerafärder.** Det ersätter allt som tidigare stod här om 3D, drönarflygning, pitch, kamerarotation och kamera-animationer (se avsnitt 4). Undantag: kartsidan zoomar in en gång när den öppnas (avsnitt 4). 3D finns bara som illustration: jordklotet på startsidan `/` (avsnitt 4a) och staden på `/foretag`.
+> **Kartan är platt 2D – inga 3D-effekter eller kamerafärder.** Det ersätter allt som tidigare stod här om 3D, drönarflygning, pitch, kamerarotation och kamera-animationer (se avsnitt 4). Undantag: kartsidan zoomar in en gång när den öppnas (avsnitt 4). 3D finns bara som illustration: staden på `/foretag`.
 
 ---
 
@@ -22,7 +22,7 @@ Lägg filen i repot som `docs/hemsida-brief.md`. Claude Code ska läsa den innan
 
 | Sida | För vem | Syfte |
 |---|---|---|
-| `/` | Kunder | Startsidan: hero och jordklotet i 3D med berättelsen (sök → se priser → boka). Tryck på klotet eller "Öppna kartan" → kartan. |
+| `/` | Kunder | Startsidan "Mapsa Karlskrona": sök, kartbild över orten (tryck → kartan) och "Jag letar efter …". |
 | `/karta` | Kunder | Kartan. Sök, se priser, boka. |
 | `/foretag` | Företagare | Berättelsen + anmälan i ett flöde |
 | `/foretag/tack` | Företagare | Bekräftelse och vad som händer nu |
@@ -36,21 +36,13 @@ Ta bort: nuvarande flikar (Kartan/Profilen/Statistik/Bokning), statistikraden (6
 
 ---
 
-## 4a. `/` – startsidan med jordklotet
+## 4a. `/` – startsidan ("Mapsa Karlskrona")
 
-- **Hero:** rubrik *"Se vad det kostar innan du bokar."*, underrubrik *"Frisörer, massörer, PT och fler i Blekinge – på en karta, med priset."*, sökrutan (söker på `/karta`) och **Öppna kartan**. Jordklotet syns redan här.
-- **Jordklotet:** litet low-poly-klot (@react-three/fiber + drei) med land och hav, granar och en krans av små 3D-butiker längs överkanten. Butikerna har skyltfönster, dörr, färgad markis och skylt, och framsidan vänd mot kameran. Matt "lera"-känsla, mjukt ljus, en kontaktskugga, inga realtidsskuggor.
-- **Tryck på klotet:** kameran dyker in mot butikerna, sidan tonar till kartans laddvy och kartan (`/karta`) öppnas – där zoomar kartan in på alla butiker. Ingen dragning: klotet går inte att vrida med fingret.
-- **Berättelsen** (sticky – klotet ligger kvar medan texten scrollar förbi):
-  1. *"Sök det du letar efter."* Klotet snurrar långsamt, ett sökfält svävar ovanför och "frisör" skrivs in.
-  2. *"Se alla priser direkt."* 4–5 prislappar (3 på mobil) poppar upp ovanför husen, en i taget. Det är samma `PricePill` som på kartan, med riktiga utövare och priser.
-  3. *"Boka där de redan tar bokningar."* Kameran glider in mot en prislapp, som blir vald (mörk), och kortet fälls ut med "fr. X kr" och Boka. Sist kommer **Öppna kartan** → `/karta`.
-- **Mobil:** klotet överst och mindre, texten under. Ingen hover, och klotet går inte att vrida med fingret (scroll går rakt igenom).
-- **Prestanda:**
-  - En stillbild av klotet (tagen ur scenen) visas direkt.
-  - 3D laddas (`next/dynamic`, `ssr: false`) först när besökaren scrollar eller rör musen, och ritar bara när klotet syns. `dpr` är 1–1,5, och butiker och träd använder instancing.
-  - Utan WebGL, på en svag enhet, med "spara data" eller vid reducerad rörelse visas stillbilden och de tre stegen som vanliga kort.
-  - Mål: Lighthouse mobil Performance ≥ 75.
+- **Namn med ort:** stort "Mapsa" och under det orten, "Karlskrona", med en liten väljare. Orterna finns i `src/lib/places.ts`; de som inte är igång (Ronneby, Karlshamn, Sölvesborg) står som "Snart". Senare kan orterna heta t.ex. Mapsa Östermalm eller Mapsa Nacka.
+- **Kartbild över orten:** en bild i sidans kartstil (en per ort, `public/orter/`) med de riktiga prislapparna placerade exakt (Web Mercator, samma kamera som bilden). Lappar som skulle krocka blir ett kluster med antal. Hela bilden är en länk: tryck → bilden zoomar in och tonar över till `/karta`, som zoomar in på alla utövare. En list nertill med "Öppna kartan" visar tydligt att man ska trycka.
+- **Jag letar efter …:** rutor med ikon (Frisör, PT, Massage, Naglar, Hål i öronen, Fransar & bryn, Hudvård, Naprapat, Kiropraktor) som öppnar kartan filtrerad – kategori eller sökning (`src/lib/interests.ts`). Sökningen förstår vanliga synonymer (t.ex. naglar → manikyr, gellack).
+- **Sök** och en ruta för företag längst ner.
+- Ingen 3D på startsidan (jordklotet är borttaget).
 
 ## 4. `/karta` – kartan
 

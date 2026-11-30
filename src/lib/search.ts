@@ -41,11 +41,27 @@ function searchableText(p: Practitioner): string {
   );
 }
 
-/** Alla ord i sökningen måste finnas någonstans hos utövaren. */
+/**
+ * Vanliga sökningar som kan heta olika saker hos olika utövare. Matchar
+ * sökningen ett av orden till vänster räcker det att ett av orden till höger
+ * finns hos utövaren (t.ex. "naglar" hittar "manikyr" och "gellack").
+ */
+const SYNONYMS: Record<string, string[]> = {
+  naglar: ["nagel", "naglar", "manikyr", "pedikyr", "gellack", "gelé", "akryl", "nail"],
+  "hål i öronen": ["håltagning", "hål i öron", "örhål", "piercing"],
+  håltagning: ["håltagning", "hål i öron", "örhål", "piercing"],
+  fransar: ["frans", "fransar", "lash", "bryn", "brow"],
+  bryn: ["bryn", "brow", "frans"],
+};
+
+/** Alla ord i sökningen måste finnas någonstans hos utövaren (eller en synonym). */
 function matchesQuery(p: Practitioner, q: string): boolean {
-  const words = normalize(q).split(/\s+/).filter(Boolean);
+  const query = normalize(q).trim();
+  const words = query.split(/\s+/).filter(Boolean);
   if (words.length === 0) return true;
   const text = searchableText(p);
+  const synonyms = SYNONYMS[query];
+  if (synonyms) return synonyms.some((s) => text.includes(s));
   return words.every((w) => text.includes(w));
 }
 
