@@ -3,6 +3,7 @@
 // om besökaren.
 
 import blekinge from "@/lib/blekinge-geo.json";
+import { rateLimit, sameOrigin } from "@/lib/request-guard";
 
 type PhotonFeature = {
   geometry: { coordinates: [number, number] };
@@ -21,6 +22,10 @@ type PhotonFeature = {
 export type AddressSuggestion = { label: string; lat: number; lng: number };
 
 export async function GET(request: Request) {
+  // Bara vårt eget anmälningsformulär, och lagom ofta (vi vill inte vara en
+  // öppen mellanstation mot Photon).
+  if (!sameOrigin(request)) return Response.json({ results: [] }, { status: 403 });
+  if (!rateLimit(request, "adress", 40, 60_000)) return Response.json({ results: [], error: "unavailable" }, { status: 429 });
   const q = new URL(request.url).searchParams.get("q")?.trim().slice(0, 100) ?? "";
   if (q.length < 3) return Response.json({ results: [] });
 

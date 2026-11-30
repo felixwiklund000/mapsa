@@ -2,18 +2,23 @@
 
 // Server action för anmälan ("Lägg upp ditt företag"). Kontrollerar allt på
 // nytt (webbläsaren kan inte litas på), stoppar enkel spam och sparar i
-// tabellen ansokningar. Notisen till oss skickas efter svaret (after).
+// tabellen ansokningar. Mejlen (bekräftelse till företaget, notis till oss)
+// skickas efter svaret (after), så att formuläret aldrig väntar på dem.
 
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { after } from "next/server";
-import { insertApplication, type NewApplication } from "@/lib/db/applications";
-import { notifyNewApplication } from "@/lib/notify";
+import { insertApplication, recentApplications, type NewApplication } from "@/lib/db/applications";
+import { sendSignupMails } from "@/lib/mail";
 import { cleanRef, EMPTY_SIGNUP, normalizeBooking, validateSignup, type SignupErrors, type SignupFields } from "@/lib/signup";
 import type { CategorySlug } from "@/lib/categories";
 
 export type SignupState = { errors: SignupErrors } | null;
 
 const MIN_FILL_MS = 3000; // snabbare än så är en robot
+// Spärrar mot spam (räknas i databasen):
+const MAX_PER_HOUR = 60; // fler anmälningar än så på en timme tas inte emot
+const MAX_SAME_EMAIL_PER_DAY = 3; // samma mejladress – fler sparas inte
+const MAX_CONFIRMATIONS_PER_HOUR = 20; // bekräftelsemejl ut per timme
 
 export async function submitSignup(_prev: SignupState, formData: FormData): Promise<SignupState> {
   // Honeypot: ett dolt fält som bara robotar fyller i. Låtsas att allt gick bra.
@@ -47,13 +52,25 @@ export async function submitSignup(_prev: SignupState, formData: FormData): Prom
   };
 
   let id: number;
+  let confirmation = false;
   try {
+    const recent = await recentApplications(application.mejl);
+    if (recent.lastHour >= MAX_PER_HOUR) {
+      return { errors: { form: "Vi får väldigt många anmälningar just nu. Försök igen om en stund – inget av det du skrivit har försvunnit." } };
+    }
+    // Samma adress många gånger: spara inte fler (troligen dubbelklick eller spam).
+    if (recent.sameMejl >= MAX_SAME_EMAIL_PER_DAY) redirect("/foretag/tack");
+    // Bekräftelsen skickas en gång per adress och dygn, och aldrig i stora mängder –
+    // så kan formuläret inte användas för att skicka mejl till andra.
+    confirmation = recent.sameMejl === 0 && recent.lastHour < MAX_CONFIRMATIONS_PER_HOUR;
     id = await insertApplication(application);
   } catch (err) {
+    unstable_rethrow(err); // redirect() ovan ska inte fångas här
     console.error("Anmälan kunde inte sparas", err);
     return { errors: { form: "Något gick fel när vi skulle spara. Försök igen om en stund – inget av det du skrivit har försvunnit." } };
   }
 
-  after(() => notifyNewApplication(id, application));
+  after(() => sendSignupMails(id, application, { confirmation }));
   redirect("/foretag/tack");
 }
+

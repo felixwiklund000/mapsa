@@ -1,0 +1,186 @@
+// Mejl vid ny anmälan, skickade från Mapsas Gmail-konto (SMTP):
+//   1. bekräftelse till företaget ("Tack för din anmälan") – HTML + text
+//   2. notis till oss med alla uppgifter
+// Körs efter att anmälan sparats och får aldrig stoppa den: fel loggas bara.
+//
+// Miljövariabler (Vercel → Settings → Environment Variables):
+//   GMAIL_USER          – Gmail-adressen mejlen skickas från, t.ex. mapsa.uf@gmail.com
+//   GMAIL_APP_PASSWORD  – ett app-lösenord för kontot (Google-konto → Säkerhet →
+//                         Tvåstegsverifiering → Applösenord). Aldrig det vanliga lösenordet.
+//   NOTIFY_EMAIL        – valfri: vart notisen ska (annars GMAIL_USER)
+//   SITE_URL            – valfri: sidans adress i mejlen (annars mapsa-eight.vercel.app)
+//
+// Allt som företaget skrivit escapas innan det hamnar i HTML:en.
+
+import nodemailer from "nodemailer";
+import { getCategory } from "./categories.ts";
+import type { NewApplication } from "./db/applications.ts";
+
+const SITE = (process.env.SITE_URL || "https://mapsa-eight.vercel.app").replace(/\/$/, "");
+
+/** Får bekräftelsen skickas? (Spärr mot att formuläret används för att spamma andra.) */
+export type SendPolicy = { confirmation: boolean };
+
+export async function sendSignupMails(id: number, a: NewApplication, policy: SendPolicy): Promise<void> {
+  const user = process.env.GMAIL_USER;
+  const pass = process.env.GMAIL_APP_PASSWORD;
+  if (!user || !pass) {
+    console.warn("Mejl skickas inte: GMAIL_USER eller GMAIL_APP_PASSWORD saknas.");
+    return;
+  }
+  const transport = nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    auth: { user, pass: pass.replace(/\s/g, "") },
+    connectionTimeout: 8000,
+    socketTimeout: 8000,
+  });
+  const from = { name: "Mapsa UF", address: user };
+  const team = process.env.NOTIFY_EMAIL || user;
+
+  const jobs: Promise<unknown>[] = [
+    transport.sendMail({
+      from,
+      to: team,
+      replyTo: a.mejl,
+      subject: `Ny anmälan: ${oneLine(a.foretagsnamn)}`,
+      text: teamText(id, a),
+    }),
+  ];
+  if (policy.confirmation) {
+    const mail = confirmationMail(a);
+    jobs.push(transport.sendMail({ from, to: a.mejl, replyTo: team, subject: mail.subject, text: mail.text, html: mail.html }));
+  }
+  const results = await Promise.allSettled(jobs);
+  for (const r of results) if (r.status === "rejected") console.error("Mejlet kunde inte skickas", r.reason);
+}
+
+// ---------------------------------------------------------------------------
+// Bekräftelsen till företaget
+
+export function confirmationMail(a: NewApplication): { subject: string; text: string; html: string } {
+  const category = getCategory(a.kategori)?.name ?? "";
+  const price = `${a.pris.toLocaleString("sv-SE")} kr`;
+  const firstName = oneLine(a.kontaktnamn).split(" ")[0] || "hej";
+  const subject = `Tack för din anmälan, ${oneLine(a.foretagsnamn)}!`;
+
+  const text = [
+    `Hej ${firstName}!`,
+    "",
+    `Tack! Vi har fått din anmälan till Mapsa. Så här kommer ${oneLine(a.foretagsnamn)} att synas på kartan:`,
+    "",
+    `  ${oneLine(a.foretagsnamn)}`,
+    `  ${category} · ${oneLine(a.adress)}`,
+    `  ${oneLine(a.tjanst)} – fr. ${price}`,
+    `  Boka: ${oneLine(a.bokningslank)}`,
+    "",
+    "Vad händer nu?",
+    "1. Vi granskar uppgifterna – inom 48 timmar.",
+    "2. Behöver något ändras hör vi av oss.",
+    "3. Din prislapp läggs upp på kartan, och kunderna bokar direkt hos dig.",
+    "",
+    "Gratis första månaden. Inget betalkort.",
+    "",
+    "Har du frågor? Svara bara på det här mejlet.",
+    "",
+    "Hälsningar,",
+    "Mapsa UF",
+    "",
+    `Du får det här mejlet för att någon anmälde ${oneLine(a.foretagsnamn)} på ${SITE.replace(/^https?:\/\//, "")}. Var det inte du? Svara på mejlet så tar vi bort uppgifterna.`,
+    `Integritetspolicy: ${SITE}/integritet`,
+  ].join("\n");
+
+  const e = (s: string) => escapeHtml(oneLine(s));
+  const html = `<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>${e(subject)}</title>
+</head>
+<body style="margin:0;padding:0;background:#ede6d9;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Vi granskar din prislapp och hör av oss inom 48 timmar.</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#ede6d9;">
+  <tr><td align="center" style="padding:32px 16px;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#141312;">
+      <tr><td style="padding:0 4px 20px;">
+        <img src="${SITE}/apple-icon.png" width="40" height="40" alt="Mapsa" style="display:inline-block;vertical-align:middle;border-radius:10px;border:0;">
+        <span style="display:inline-block;vertical-align:middle;margin-left:10px;font-size:20px;font-weight:700;letter-spacing:-0.02em;">Mapsa</span>
+      </td></tr>
+      <tr><td style="background:#ffffff;border-radius:20px;padding:32px 28px;">
+        <h1 style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:30px;line-height:1.15;letter-spacing:-0.01em;">Tack, ${e(firstName)}!</h1>
+        <p style="margin:0 0 24px;font-size:16px;line-height:1.55;color:#4a4640;">Vi har fått din anmälan till Mapsa. Så här kommer <strong style="color:#141312;">${e(a.foretagsnamn)}</strong> att synas på kartan:</p>
+
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f6f1e8;border-radius:16px;">
+          <tr><td style="padding:20px;">
+            <span style="display:inline-block;background:#ff5a1f;color:#ffffff;font-size:14px;font-weight:700;line-height:1;padding:7px 12px;border-radius:999px;">fr. ${e(price)}</span>
+            <p style="margin:14px 0 2px;font-size:18px;font-weight:700;">${e(a.foretagsnamn)}</p>
+            <p style="margin:0 0 12px;font-size:14px;color:#6f695e;">${e(category)} · ${e(a.adress)}</p>
+            <p style="margin:0;font-size:14px;line-height:1.5;color:#4a4640;">${e(a.tjanst)} – fr. ${e(price)}<br>Boka: <span style="color:#141312;word-break:break-all;">${e(a.bokningslank)}</span></p>
+          </td></tr>
+        </table>
+
+        <h2 style="margin:28px 0 12px;font-size:16px;font-weight:700;">Vad händer nu?</h2>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="font-size:15px;line-height:1.5;color:#4a4640;">
+          ${step(1, "Vi granskar uppgifterna – inom 48 timmar.")}
+          ${step(2, "Behöver något ändras hör vi av oss.")}
+          ${step(3, "Din prislapp läggs upp på kartan, och kunderna bokar direkt hos dig.")}
+        </table>
+
+        <p style="margin:24px 0 0;padding:14px 16px;background:#fff4ef;border-radius:12px;font-size:14px;font-weight:600;color:#141312;">Gratis första månaden. Inget betalkort.</p>
+        <p style="margin:24px 0 0;font-size:15px;line-height:1.55;color:#4a4640;">Har du frågor? Svara bara på det här mejlet.</p>
+        <p style="margin:16px 0 0;font-size:15px;line-height:1.55;">Hälsningar,<br><strong>Mapsa UF</strong></p>
+        <p style="margin:24px 0 0;"><a href="${SITE}/karta" style="display:inline-block;background:#141312;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:12px 20px;border-radius:999px;">Se kartan</a></p>
+      </td></tr>
+      <tr><td style="padding:20px 8px 0;font-size:12px;line-height:1.5;color:#6f695e;">
+        Du får det här mejlet för att någon anmälde ${e(a.foretagsnamn)} på Mapsa. Var det inte du? Svara på mejlet så tar vi bort uppgifterna.<br>
+        Mapsa UF · Blekinge · <a href="${SITE}/integritet" style="color:#6f695e;">Integritetspolicy</a>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>`;
+
+  return { subject, text, html };
+}
+
+function step(n: number, text: string): string {
+  return `<tr>
+            <td width="34" valign="top" style="padding:0 0 10px;"><span style="display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:999px;background:#141312;color:#ffffff;font-size:12px;font-weight:700;">${n}</span></td>
+            <td valign="top" style="padding:2px 0 10px;">${escapeHtml(text)}</td>
+          </tr>`;
+}
+
+// ---------------------------------------------------------------------------
+// Notisen till oss
+
+function teamText(id: number, a: NewApplication): string {
+  return [
+    `Ny anmälan #${id} på Mapsa`,
+    "",
+    `Företag: ${oneLine(a.foretagsnamn)} (${getCategory(a.kategori)?.name ?? a.kategori})`,
+    `Adress: ${oneLine(a.adress)}`,
+    `Billigaste tjänst: ${oneLine(a.tjanst)}, ${a.pris} kr`,
+    `Bokning: ${oneLine(a.bokningslank)}`,
+    `Kontakt: ${oneLine(a.kontaktnamn)}, ${a.mejl}${a.telefon ? `, ${oneLine(a.telefon)}` : ""}`,
+    a.kalla ? `Källa: ${oneLine(a.kalla)}` : "",
+    "",
+    `Alla anmälningar i Excel: ${SITE}/admin/anmalningar.xlsx`,
+  ]
+    .filter((l, i, arr) => l !== "" || arr[i - 1] !== "")
+    .join("\n");
+}
+
+// ---------------------------------------------------------------------------
+
+export function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+/** En rad, utan radbrytningar (ämnesrader och text får aldrig delas upp). */
+function oneLine(s: string): string {
+  return s.replace(/[\r\n\t]+/g, " ").trim();
+}
