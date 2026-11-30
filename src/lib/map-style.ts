@@ -29,17 +29,17 @@ type Palette = {
 // Dämpad och varm, nära sidans sandtoner, så att de orange prislapparna är
 // det enda som sticker ut.
 const LIGHT: Palette = {
-  land: "#f6f4ef",
-  landAlt: "#f2efe8",
-  green: "#e4eadb",
-  wood: "#dfe6d5",
-  water: "#d4e2ea",
-  road: "#ffffff",
-  roadCasing: "#e7e3db",
-  path: "#ece8e0",
-  building: "#ebe7df",
-  label: "#857f75",
-  labelHalo: "#ffffff",
+  land: "#f3eee4",
+  landAlt: "#eee7da",
+  green: "#e2e5d0",
+  wood: "#dbe0c9",
+  water: "#cddce1",
+  road: "#fffdf8",
+  roadCasing: "#e4dccd",
+  path: "#e9e1d3",
+  building: "#e7dfd1",
+  label: "#8a8175",
+  labelHalo: "#fbf8f2",
 };
 
 // Vägbredd (px) som växer med zoomnivån.
