@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getCategory } from "@/lib/categories";
 import type { Practitioner } from "@/lib/db/practitioners";
 import { Photo } from "./photo";
+import { FeaturedBadge } from "./featured-badge";
+import { getPlan } from "@/lib/plans";
 
 export function lowestPrice(p: Practitioner): number | null {
   return p.services.length > 0 ? Math.min(...p.services.map((s) => s.priceSek)) : null;
@@ -24,7 +26,10 @@ export function PractitionerRow({ practitioner: p }: { practitioner: Practitione
     >
       <Photo src={p.images[0]?.path} alt={p.name} category={p.category} className="size-16 shrink-0 rounded-lg" />
       <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold">{p.name}</p>
+        <p className="flex items-center gap-2">
+          <span className="truncate font-semibold">{p.name}</span>
+          {getPlan(p.level).featured && <FeaturedBadge />}
+        </p>
         <p className="truncate text-sm text-muted">
           {getCategory(p.category)?.name} · {p.area}
         </p>

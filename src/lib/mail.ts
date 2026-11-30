@@ -40,26 +40,27 @@ function gmail(): { transport: ReturnType<typeof nodemailer.createTransport>; us
   return { transport, user };
 }
 
-/** Inloggningslänk till adminpanelen. Returnerar false om mejlet inte gick iväg. */
-export async function sendLoginLink(to: string, url: string): Promise<boolean> {
+/** Inloggningslänk (adminpanelen eller företagens sida). False om mejlet inte gick iväg. */
+export async function sendLoginLink(to: string, url: string, kind: "admin" | "konto"): Promise<boolean> {
   const g = gmail();
   if (!g) return false;
-  const html = `<!doctype html><html lang="sv"><body style="margin:0;background:#ede6d9;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#141312;">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td align="center" style="padding:32px 16px;">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:480px;background:#ffffff;border-radius:20px;">
-<tr><td style="padding:32px 28px;">
-<p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#6f695e;">MAPSA ADMIN</p>
+  const admin = kind === "admin";
+  const label = admin ? "MAPSA ADMIN" : "MITT FÖRETAG PÅ MAPSA";
+  const button = admin ? "Logga in på Mapsa admin" : "Logga in på Mapsa";
+  const subject = admin ? "Din inloggningslänk till Mapsa admin" : "Din inloggningslänk till Mapsa";
+  const what = admin ? "adminpanelen" : "sidan för ditt företag – där ser du din status och kan ändra din profil";
+  const html = shell(`
+<p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#6f695e;">${label}</p>
 <h1 style="margin:0 0 12px;font-size:24px;">Logga in</h1>
-<p style="margin:0 0 24px;font-size:15px;line-height:1.55;color:#4a4640;">Tryck på knappen för att logga in i adminpanelen. Länken gäller i 15 minuter.</p>
-<a href="${escapeHtml(url)}" style="display:inline-block;background:#141312;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:13px 22px;border-radius:999px;">Logga in på Mapsa admin</a>
-<p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#6f695e;">Bad du inte om det här? Då kan du strunta i mejlet – ingen kommer in utan länken.</p>
-</td></tr></table></td></tr></table></body></html>`;
+<p style="margin:0 0 24px;font-size:15px;line-height:1.55;color:#4a4640;">Tryck på knappen för att logga in på ${escapeHtml(what)}. Länken gäller i 15 minuter.</p>
+${button_(url, button)}
+<p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#6f695e;">Bad du inte om det här? Då kan du strunta i mejlet – ingen kommer in utan länken.</p>`);
   try {
     await g.transport.sendMail({
       from: { name: "Mapsa UF", address: g.user },
       to,
-      subject: "Din inloggningslänk till Mapsa admin",
-      text: `Logga in i Mapsas adminpanel (länken gäller i 15 minuter):\n\n${url}\n\nBad du inte om det här? Strunta i mejlet.`,
+      subject,
+      text: `Logga in på ${what} (länken gäller i 15 minuter):\n\n${url}\n\nBad du inte om det här? Strunta i mejlet.`,
       html,
     });
     return true;
@@ -67,6 +68,44 @@ export async function sendLoginLink(to: string, url: string): Promise<boolean> {
     console.error("Inloggningslänken kunde inte skickas", err);
     return false;
   }
+}
+
+/** Mejlet när en anmälan godkänts: företaget ligger på kartan + länk till /konto. */
+export async function sendApprovalMail(a: { to: string; name: string; contact: string; loginUrl: string; profileUrl: string }): Promise<void> {
+  const g = gmail();
+  if (!g) return;
+  const first = oneLine(a.contact).split(" ")[0] || "hej";
+  const html = shell(`
+<p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#6f695e;">MAPSA</p>
+<h1 style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:28px;line-height:1.15;">Grattis, ${escapeHtml(first)}! Du är på kartan.</h1>
+<p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#4a4640;"><strong style="color:#141312;">${escapeHtml(oneLine(a.name))}</strong> är godkänt och syns nu på Mapsa. Kunderna ser ditt pris och bokar direkt hos dig.</p>
+<p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#4a4640;">På din egen sida kan du ändra namn, bokningslänk, bilder och priser, och se vad som ingår i de olika planerna.</p>
+${button_(a.loginUrl, "Logga in på ditt företag")}
+<p style="margin:16px 0 0;font-size:14px;"><a href="${escapeHtml(a.profileUrl)}" style="color:#141312;">Se din profil på Mapsa</a></p>
+<p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#6f695e;">Inloggningslänken gäller i 7 dagar. Efter det loggar du in med din mejladress på ${escapeHtml(SITE.replace(/^https?:\/\//, ""))}/konto.</p>`);
+  try {
+    await g.transport.sendMail({
+      from: { name: "Mapsa UF", address: g.user },
+      to: a.to,
+      replyTo: process.env.NOTIFY_EMAIL || g.user,
+      subject: `${oneLine(a.name)} är nu på Mapsa`,
+      text: `Grattis, ${first}! ${oneLine(a.name)} är godkänt och syns nu på Mapsa.\n\nLogga in på ditt företag (länken gäller i 7 dagar):\n${a.loginUrl}\n\nSe din profil: ${a.profileUrl}\n\nHälsningar,\nMapsa UF`,
+      html,
+    });
+  } catch (err) {
+    console.error("Godkännandemejlet kunde inte skickas", err);
+  }
+}
+
+function button_(url: string, text: string): string {
+  return `<a href="${escapeHtml(url)}" style="display:inline-block;background:#141312;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:13px 22px;border-radius:999px;">${escapeHtml(text)}</a>`;
+}
+
+function shell(inner: string): string {
+  return `<!doctype html><html lang="sv"><body style="margin:0;background:#ede6d9;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#141312;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:500px;background:#ffffff;border-radius:20px;">
+<tr><td style="padding:32px 28px;">${inner}</td></tr></table></td></tr></table></body></html>`;
 }
 
 export async function sendSignupMails(id: number, a: NewApplication, policy: SendPolicy): Promise<void> {

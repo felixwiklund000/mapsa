@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ArrowLeft, Clock, Mail, MapPin, Phone, Tag } from "lucide-react";
 import { Photo } from "@/components/photo";
+import { FeaturedBadge } from "@/components/featured-badge";
+import { getPlan } from "@/lib/plans";
 import { formatPrice, lowestPrice } from "@/components/practitioner-row";
 import { SiteHeader } from "@/components/site-header";
 import { kommunFor } from "@/lib/areas";
@@ -64,8 +66,21 @@ async function Profile({ params }: { params: PageProps<"/utovare/[slug]">["param
 
       {/* Bild bara om den finns – ingen tom yta annars. */}
       {image && <Photo src={image} alt={p.name} category={p.category} eager className="mt-2 aspect-video w-full rounded-xl" />}
+      {/* Fler bilder (Bas och uppåt): en rad att svepa i */}
+      {p.images.length > 1 && (
+        <ul className="scrollbar-none -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" aria-label="Fler bilder">
+          {p.images.slice(1).map((img, i) => (
+            <li key={img.id} className="shrink-0">
+              <Photo src={img.path} alt={`${p.name}, bild ${i + 2}`} category={p.category} className="h-28 w-40 rounded-lg sm:h-32 sm:w-48" />
+            </li>
+          ))}
+        </ul>
+      )}
 
-      <h1 className={`text-2xl font-bold lg:text-4xl ${image ? "mt-5" : "mt-3"}`}>{p.name}</h1>
+      <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 ${image ? "mt-5" : "mt-3"}`}>
+        <h1 className="text-2xl font-bold lg:text-4xl">{p.name}</h1>
+        {getPlan(p.level).featured && <FeaturedBadge />}
+      </div>
       <p className="mt-1 text-muted">
         {category?.name} · {p.area}
       </p>
@@ -109,8 +124,12 @@ async function Profile({ params }: { params: PageProps<"/utovare/[slug]">["param
 
       <ul className="mt-8 border-t border-line pt-2">
         <InfoRow icon={<MapPin className="size-5" aria-hidden />} label="Adress">
-          {p.address ? `${p.address}, ` : `${p.area}, `}
-          {kommunFor(p.area)}
+          {/* Lägg till kommunen bara om adressen inte redan innehåller den. */}
+          {(() => {
+            const base = p.address ?? p.area;
+            const kommun = kommunFor(p.area);
+            return base.toLowerCase().includes(kommun.toLowerCase()) ? base : `${base}, ${kommun}`;
+          })()}
         </InfoRow>
         {p.openingHours && (
           <InfoRow icon={<Clock className="size-5" aria-hidden />} label="Öppettider">

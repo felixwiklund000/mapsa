@@ -4,13 +4,18 @@
 // action är en vanlig POST-adress och får aldrig lita på att sidan var skyddad.
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { endSession, requireAdmin } from "@/lib/admin-auth";
+import { createKontoLoginToken } from "@/lib/konto-auth";
+import { sendApprovalMail } from "@/lib/mail";
+import { siteUrl } from "@/lib/site-url";
 import {
   approveApplication,
   deleteApplication,
   deleteCompany,
   setApplicationStatus,
+  setCompanyLevel,
   setCompanyStatus,
 } from "@/lib/db/admin";
 
@@ -26,10 +31,24 @@ function refresh() {
   revalidatePath("/");
 }
 
+// Godkänn: företaget läggs upp på kartan och får ett mejl med en
+// inloggningslänk (7 dagar) till sin egen sida (/konto).
 export async function approve(formData: FormData) {
   await requireAdmin();
-  await approveApplication(idFrom(formData));
+  const done = await approveApplication(idFrom(formData));
   refresh();
+  if (!done.nytt) return;
+  const site = await siteUrl();
+  const token = createKontoLoginToken(done.mejl, true);
+  after(() =>
+    sendApprovalMail({
+      to: done.mejl,
+      name: done.foretagsnamn,
+      contact: done.kontaktnamn,
+      loginUrl: token ? `${site}/konto/logga-in/verifiera?t=${encodeURIComponent(token)}` : `${site}/konto`,
+      profileUrl: `${site}/utovare/${done.slug}`,
+    }),
+  );
 }
 
 export async function reject(formData: FormData) {
@@ -54,6 +73,15 @@ export async function setVisibility(formData: FormData) {
   await requireAdmin();
   const status = formData.get("status") === "publicerad" ? "publicerad" : "inaktiv";
   await setCompanyStatus(idFrom(formData), status);
+  refresh();
+}
+
+/** Sätt ett företags plan för hand (tills betalningen är byggd). */
+export async function setLevel(formData: FormData) {
+  await requireAdmin();
+  const level = String(formData.get("level"));
+  if (level !== "grundlistning" && level !== "bas" && level !== "mellan" && level !== "vip") throw new Error("Ogiltig plan");
+  await setCompanyLevel(idFrom(formData), level);
   refresh();
 }
 

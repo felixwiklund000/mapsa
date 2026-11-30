@@ -1,10 +1,10 @@
 "use server";
 
-import { headers } from "next/headers";
 import { createLoginToken, isAdminEmail } from "@/lib/admin-auth";
 import { sendLoginLink } from "@/lib/mail";
+import { siteUrl } from "@/lib/site-url";
 
-export type LoginState = { sent: boolean; email: string; devLink?: string; error?: string } | null;
+import type { LoginState } from "@/components/login-form";
 
 // Enkel spärr: högst 5 länkar per adress och kvart (per serverinstans).
 const recent = new Map<string, number[]>();
@@ -26,12 +26,9 @@ export async function requestLoginLink(_prev: LoginState, formData: FormData): P
 
   const token = createLoginToken(email);
   if (!token) return { sent: false, email, error: "Inloggningen är inte inställd (ADMIN_SESSION_SECRET saknas)." };
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "mapsa-eight.vercel.app";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  const url = `${proto}://${host}/admin/logga-in/verifiera?t=${encodeURIComponent(token)}`;
+  const url = `${await siteUrl()}/admin/logga-in/verifiera?t=${encodeURIComponent(token)}`;
 
-  const ok = await sendLoginLink(email, url);
+  const ok = await sendLoginLink(email, url, "admin");
   // Bara under utveckling, när inget mejl kan skickas: visa länken direkt.
   if (!ok && process.env.NODE_ENV !== "production") return { sent: true, email, devLink: url };
   if (!ok) return { sent: false, email, error: "Mejlet kunde inte skickas just nu. Försök igen om en stund." };

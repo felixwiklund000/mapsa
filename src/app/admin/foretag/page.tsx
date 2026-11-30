@@ -7,7 +7,8 @@ import { AdminSkeleton } from "@/components/admin/admin-skeleton";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getCategory } from "@/lib/categories";
 import { adminStats, listCompanies } from "@/lib/db/admin";
-import { removeCompany, setVisibility } from "../actions";
+import { removeCompany, setLevel, setVisibility } from "../actions";
+import { PLANS } from "@/lib/plans";
 
 export const metadata: Metadata = { title: "Företag" };
 
@@ -58,7 +59,26 @@ async function Companies() {
                       {c.from_price !== null ? ` · fr. ${c.from_price.toLocaleString("sv-SE")} kr` : ""} · {c.booking_clicks} klick · {c.email}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <form action={setLevel} className="flex items-center gap-1">
+                      <input type="hidden" name="id" value={c.id} />
+                      <label className="sr-only" htmlFor={`plan-${c.id}`}>
+                        Plan för {c.name}
+                      </label>
+                      <select
+                        id={`plan-${c.id}`}
+                        name="level"
+                        defaultValue={c.level}
+                        className="h-9 rounded-full border border-line bg-canvas px-3 text-sm font-medium"
+                      >
+                        {PLANS.map((p) => (
+                          <option key={p.level} value={p.level}>
+                            {p.name} ({p.priceSek} kr)
+                          </option>
+                        ))}
+                      </select>
+                      <ActionButton variant="ghost">Spara plan</ActionButton>
+                    </form>
                     <form action={setVisibility}>
                       <input type="hidden" name="id" value={c.id} />
                       <input type="hidden" name="status" value={visible ? "inaktiv" : "publicerad"} />

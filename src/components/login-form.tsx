@@ -5,16 +5,29 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { Mail } from "lucide-react";
 import { MapsaLogo } from "@/components/brand";
-import { requestLoginLink, type LoginState } from "./actions";
 
-export function LoginForm() {
-  const [state, action, pending] = useActionState<LoginState, FormData>(requestLoginLink, null);
+// Inloggning med länk på mejl – samma formulär för adminpanelen och företagens sida.
+
+export type LoginState = { sent: boolean; email: string; devLink?: string; error?: string } | null;
+
+export function LoginForm({
+  action: requestLink,
+  badge,
+  intro,
+  placeholder = "namn@gmail.com",
+}: {
+  action: (prev: LoginState, formData: FormData) => Promise<LoginState>;
+  badge: string;
+  intro: string;
+  placeholder?: string;
+}) {
+  const [state, action, pending] = useActionState<LoginState, FormData>(requestLink, null);
 
   return (
     <div className="w-full max-w-[400px] rounded-3xl border border-line bg-canvas p-7 shadow-float sm:p-9">
       <div className="flex items-center gap-2">
         <MapsaLogo className="h-[22px]" />
-        <span className="rounded-md bg-ink px-1.5 py-0.5 text-[11px] font-semibold tracking-wide text-canvas">ADMIN</span>
+        <span className="rounded-md bg-ink px-1.5 py-0.5 text-[11px] font-semibold tracking-wide text-canvas">{badge}</span>
       </div>
 
       {state?.sent ? (
@@ -35,7 +48,7 @@ export function LoginForm() {
       ) : (
         <form action={action} className="mt-8">
           <h1 className="text-2xl font-bold">Logga in</h1>
-          <p className="mt-2 text-muted">Vi skickar en inloggningslänk till din mejl.</p>
+          <p className="mt-2 text-muted">{intro}</p>
           <Suspense>
             <LinkError />
           </Suspense>
@@ -49,7 +62,7 @@ export function LoginForm() {
             required
             autoComplete="email"
             defaultValue={state?.email ?? ""}
-            placeholder="namn@gmail.com"
+            placeholder={placeholder}
             className="mt-2 h-12 w-full rounded-xl border border-line bg-canvas px-4 text-base outline-none focus:border-ink"
           />
           {state?.error && (

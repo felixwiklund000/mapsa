@@ -114,7 +114,7 @@ export function slugify(s: string): string {
 }
 
 /** Närmaste kända område (för "Frisör · Trossö"). */
-function nearestArea(lat: number, lng: number): string {
+export function nearestArea(lat: number, lng: number): string {
   let best = AREAS[0];
   let bestD = Infinity;
   for (const a of AREAS) {
@@ -132,7 +132,9 @@ function nearestArea(lat: number, lng: number): string {
  * billigaste tjänst, och anmälan markeras godkänd. Allt i en transaktion.
  * Returnerar företagets slug.
  */
-export async function approveApplication(id: number): Promise<string> {
+export type Approved = { slug: string; mejl: string; foretagsnamn: string; kontaktnamn: string; nytt: boolean };
+
+export async function approveApplication(id: number): Promise<Approved> {
   return db().begin(async (tx) => {
     const [a] = await tx<
       {
@@ -144,19 +146,20 @@ export async function approveApplication(id: number): Promise<string> {
         tjanst: string;
         pris: number;
         bokningslank: string;
+        kontaktnamn: string;
         mejl: string;
         telefon: string | null;
         samtycke_at: Date;
         status: AppStatus;
         practitioner_id: number | null;
       }[]
-    >`SELECT foretagsnamn, kategori, adress, lat, lng, tjanst, pris, bokningslank, mejl, telefon,
+    >`SELECT foretagsnamn, kategori, adress, lat, lng, tjanst, pris, bokningslank, kontaktnamn, mejl, telefon,
              samtycke_at, status, practitioner_id
         FROM ansokningar WHERE id = ${id} FOR UPDATE`;
     if (!a) throw new Error("Anmälan finns inte.");
     if (a.practitioner_id) {
       const [p] = await tx<{ slug: string }[]>`SELECT slug FROM practitioners WHERE id = ${a.practitioner_id}`;
-      if (p) return p.slug; // redan godkänd
+      if (p) return { slug: p.slug, mejl: a.mejl, foretagsnamn: a.foretagsnamn, kontaktnamn: a.kontaktnamn, nytt: false }; // redan godkänd
     }
 
     const base = slugify(a.foretagsnamn);
@@ -176,7 +179,7 @@ export async function approveApplication(id: number): Promise<string> {
       RETURNING id`;
     await tx`INSERT INTO services (practitioner_id, name, price_sek, sort_order) VALUES (${p.id}, ${a.tjanst}, ${a.pris}, 0)`;
     await tx`UPDATE ansokningar SET status = 'godkand', practitioner_id = ${p.id} WHERE id = ${id}`;
-    return slug;
+    return { slug, mejl: a.mejl, foretagsnamn: a.foretagsnamn, kontaktnamn: a.kontaktnamn, nytt: true };
   });
 }
 
@@ -187,6 +190,10 @@ export async function setApplicationStatus(id: number, status: "ny" | "nekad"): 
 /** Ta bort en anmälan helt (t.ex. spam eller när någon vill bli borttagen). */
 export async function deleteApplication(id: number): Promise<void> {
   await db()`DELETE FROM ansokningar WHERE id = ${id}`;
+}
+
+export async function setCompanyLevel(id: number, level: "grundlistning" | "bas" | "mellan" | "vip"): Promise<void> {
+  await db()`UPDATE practitioners SET level = ${level}, updated_at = now() WHERE id = ${id}`;
 }
 
 export async function setCompanyStatus(id: number, status: "publicerad" | "inaktiv"): Promise<void> {

@@ -78,3 +78,13 @@ DO $$ BEGIN
     DROP ROLE mapsa_export;
   END IF;
 END $$;
+
+-- 5. Företagens egna bilder (/konto): sparas i databasen (komprimerade i
+--    webbläsaren, max ~400 kB) och visas via /bild/<id>. images.path pekar dit.
+ALTER TABLE images ADD COLUMN IF NOT EXISTS data bytea;
+ALTER TABLE images ADD COLUMN IF NOT EXISTS mime text;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'mapsa_app') THEN
+    GRANT SELECT (data, mime) ON images TO mapsa_app;
+  END IF;
+END $$;

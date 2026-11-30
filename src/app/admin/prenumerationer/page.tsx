@@ -6,6 +6,7 @@ import { AdminSkeleton } from "@/components/admin/admin-skeleton";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getCategory } from "@/lib/categories";
 import { adminStats, listCompanies } from "@/lib/db/admin";
+import { PLANS, priceLabel } from "@/lib/plans";
 
 // Prenumerationer: bara utseendet än så länge. Inga betalningar är kopplade,
 // alla knappar är avstängda. Nivåerna (grundlistning/bas/mellan/vip) finns
@@ -13,12 +14,7 @@ import { adminStats, listCompanies } from "@/lib/db/admin";
 
 export const metadata: Metadata = { title: "Prenumerationer" };
 
-const PLANS = [
-  { level: "grundlistning", name: "Gratis", price: "0 kr", features: ["Prislapp på kartan", "Egen profilsida", "Länk till egen bokning"] },
-  { level: "bas", name: "Bas", price: "— kr/mån", features: ["Allt i Gratis", "Erbjudande på profilen"] },
-  { level: "mellan", name: "Mellan", price: "— kr/mån", features: ["Allt i Bas", "Högre upp i listan"] },
-  { level: "vip", name: "VIP", price: "— kr/mån", features: ["Allt i Mellan", "Video på profilen"] },
-] as const;
+
 
 export default function SubscriptionsPage() {
   return (
@@ -42,7 +38,7 @@ async function Subscriptions() {
       </p>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Intäkt per månad" value="— kr" hint="MRR" />
+        <Stat label="Intäkt per månad" value="0 kr" hint="Betalning inte kopplad än" />
         <Stat label="Betalande företag" value={0} hint={`${perLevel("grundlistning")} på gratisnivån`} />
         <Stat label="I provperiod" value="—" hint="Första månaden gratis" />
         <Stat label="Uppsägningar, 30 dagar" value="—" />
@@ -57,7 +53,7 @@ async function Subscriptions() {
               <p className="font-semibold">{p.name}</p>
               <span className="text-xs text-muted">{perLevel(p.level)} företag</span>
             </div>
-            <p className="mt-3 text-2xl font-bold tracking-tight">{p.price}</p>
+            <p className="mt-3 text-2xl font-bold tracking-tight">{priceLabel(p)}</p>
             <ul className="mt-4 flex-1 space-y-2 text-sm">
               {p.features.map((f) => (
                 <li key={f} className="flex gap-2">

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { X } from "lucide-react";
 import { BookingButton } from "./booking-button";
 import { Photo } from "./photo";
+import { FeaturedBadge } from "./featured-badge";
 
 export type CardItem = {
   slug: string;
@@ -18,6 +19,8 @@ export type CardItem = {
   area: string;
   priceText: string | null;
   booking: { href: string; external: boolean } | null;
+  /** Mellan/VIP: Utvald-märke. */
+  featured?: boolean;
 };
 
 /** onClose saknas = visningsexempel (startsidan): ingen stängknapp. */
@@ -38,7 +41,10 @@ export function SelectedCard({ item, onClose }: { item: CardItem; onClose?: () =
       <div className={`flex items-center gap-4 ${onClose ? "pr-10" : ""}`}>
         <Photo src={item.image} alt={item.name} category={item.category} className="size-16 shrink-0 rounded-xl" />
         <div className="min-w-0">
-          <h2 className="truncate text-lg font-semibold">{item.name}</h2>
+          <div className="flex min-w-0 items-center gap-2">
+            <h2 className="truncate text-lg font-semibold">{item.name}</h2>
+            {item.featured && <FeaturedBadge />}
+          </div>
           <p className="truncate text-sm text-muted">
             {item.categoryName} · {item.area}
           </p>

@@ -3,6 +3,7 @@
 import type { ShellItem } from "@/components/home-shell";
 import { formatPrice, lowestPrice } from "@/components/practitioner-row";
 import { getCategory } from "./categories";
+import { getPlan } from "./plans";
 import type { Practitioner } from "./db/practitioners";
 import { isExternalUrl, isValidBookingUrl } from "./urls";
 
@@ -22,5 +23,6 @@ export function toShellItem(p: Practitioner): ShellItem {
     area: p.area,
     priceText: price === null ? null : `fr. ${formatPrice(price)}`,
     booking: isValidBookingUrl(p.bookingUrl) ? { href: p.bookingUrl, external: isExternalUrl(p.bookingUrl) } : null,
+    featured: getPlan(p.level).featured,
   };
 }
