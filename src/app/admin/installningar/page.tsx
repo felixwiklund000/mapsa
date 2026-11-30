@@ -1,0 +1,76 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { AdminShell, Badge, ComingSoon, Panel } from "@/components/admin/admin-shell";
+import { AdminSkeleton } from "@/components/admin/admin-skeleton";
+import { adminEmails, requireAdmin } from "@/lib/admin-auth";
+import { adminStats } from "@/lib/db/admin";
+
+export const metadata: Metadata = { title: "Inställningar" };
+
+export default function SettingsPage() {
+  return (
+    <Suspense fallback={<AdminSkeleton />}>
+      <Settings />
+    </Suspense>
+  );
+}
+
+async function Settings() {
+  const email = await requireAdmin();
+  const stats = await adminStats();
+  const mailReady = Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
+
+  return (
+    <AdminShell current="installningar" email={email} newCount={stats.nya} title="Inställningar">
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel title="Admin-konton" description="Kan logga in här. Ändras i Vercel (ADMIN_EMAILS).">
+          <ul className="divide-y divide-line text-sm">
+            {adminEmails().map((e) => (
+              <li key={e} className="flex items-center justify-between gap-3 px-5 py-3">
+                <span className="truncate">{e}</span>
+                {e === email && <Badge tone="dark">Du</Badge>}
+              </li>
+            ))}
+          </ul>
+        </Panel>
+
+        <Panel title="Mejl" description="Bekräftelser, notiser och inloggningslänkar.">
+          <dl className="divide-y divide-line text-sm">
+            <div className="flex justify-between gap-4 px-5 py-3">
+              <dt className="text-muted">Gmail</dt>
+              <dd>{mailReady ? <Badge tone="green">Kopplat</Badge> : <Badge tone="red">Inte kopplat</Badge>}</dd>
+            </div>
+            <div className="flex justify-between gap-4 px-5 py-3">
+              <dt className="text-muted">Avsändare</dt>
+              <dd className="truncate font-medium">{process.env.GMAIL_USER ?? "—"}</dd>
+            </div>
+          </dl>
+        </Panel>
+
+        <Panel title="Export">
+          <div className="px-5 py-4 text-sm">
+            <p className="text-muted">Alla anmälningar och företag som Excel-fil, alltid aktuell.</p>
+            <a href="/admin/anmalningar.xlsx" className="mt-3 inline-flex h-9 items-center rounded-full bg-ink px-4 font-semibold text-canvas">
+              Ladda ner Excel
+            </a>
+          </div>
+        </Panel>
+
+        <Panel title="Säkerhet">
+          <div className="space-y-2 px-5 py-4 text-sm text-muted">
+            <p>Inloggningen gäller i 30 dagar på den här enheten.</p>
+            <p>Logga ut överallt: byt ADMIN_SESSION_SECRET i Vercel och gör en ny deploy.</p>
+          </div>
+        </Panel>
+
+        <Panel title="Företagens inloggning" description="Godkända företag får en länk och kan ändra namn, länk, bild och pris." action={<ComingSoon />}>
+          <p className="px-5 py-6 text-sm text-muted">Byggs i nästa steg.</p>
+        </Panel>
+
+        <Panel title="Mejlmallar" action={<ComingSoon />}>
+          <p className="px-5 py-6 text-sm text-muted">Redigera texterna i bekräftelse- och godkännandemejlen.</p>
+        </Panel>
+      </div>
+    </AdminShell>
+  );
+}

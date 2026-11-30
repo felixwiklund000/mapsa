@@ -42,3 +42,39 @@ DROP POLICY IF EXISTS mapsa_export_read ON practitioners;
 CREATE POLICY mapsa_export_read ON practitioners FOR SELECT TO mapsa_export USING (true);
 DROP POLICY IF EXISTS mapsa_export_read ON services;
 CREATE POLICY mapsa_export_read ON services FOR SELECT TO mapsa_export USING (true);
+
+-- 4. Adminpanelen (/admin): rollen mapsa_admin ersätter mapsa_export. Den får
+--    läsa allt, godkänna/neka/ta bort anmälningar och lägga upp, dölja och ta
+--    bort företag – inget mer (inga schemaändringar, inga andra tabeller).
+--    Lösenordet sätts separat och finns bara i Vercel (DATABASE_ADMIN_URL).
+ALTER TABLE ansokningar ADD COLUMN IF NOT EXISTS practitioner_id integer
+  REFERENCES practitioners (id) ON DELETE SET NULL;
+
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'mapsa_admin') THEN
+    CREATE ROLE mapsa_admin LOGIN NOINHERIT;
+  END IF;
+END $$;
+GRANT USAGE ON SCHEMA public TO mapsa_admin;
+GRANT SELECT, UPDATE, DELETE ON TABLE ansokningar TO mapsa_admin;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE practitioners, services, images TO mapsa_admin;
+DROP POLICY IF EXISTS mapsa_admin_all ON ansokningar;
+CREATE POLICY mapsa_admin_all ON ansokningar FOR ALL TO mapsa_admin USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS mapsa_admin_all ON practitioners;
+CREATE POLICY mapsa_admin_all ON practitioners FOR ALL TO mapsa_admin USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS mapsa_admin_all ON services;
+CREATE POLICY mapsa_admin_all ON services FOR ALL TO mapsa_admin USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS mapsa_admin_all ON images;
+CREATE POLICY mapsa_admin_all ON images FOR ALL TO mapsa_admin USING (true) WITH CHECK (true);
+
+-- Läsrollen för exporten behövs inte längre.
+DROP POLICY IF EXISTS mapsa_export_read ON ansokningar;
+DROP POLICY IF EXISTS mapsa_export_read ON practitioners;
+DROP POLICY IF EXISTS mapsa_export_read ON services;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'mapsa_export') THEN
+    REVOKE ALL ON TABLE ansokningar, practitioners, services FROM mapsa_export;
+    REVOKE USAGE ON SCHEMA public FROM mapsa_export;
+    DROP ROLE mapsa_export;
+  END IF;
+END $$;

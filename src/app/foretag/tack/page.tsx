@@ -22,7 +22,7 @@ export default function TackPage() {
           <Check className="size-7" strokeWidth={2.5} />
         </span>
         <h1 className="mt-8 font-serif text-headline">Tack!</h1>
-        <p className="mt-4 text-xl leading-relaxed text-stone">Vi hör av oss inom 48 timmar.</p>
+        <p className="mt-4 text-lg leading-relaxed text-stone">Vi hör av oss inom 48 timmar.</p>
         <p className="mt-10 text-base text-stone">Under tiden:</p>
         <Link
           href="/karta"

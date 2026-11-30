@@ -294,7 +294,7 @@ function SceneBook() {
     <div className="absolute inset-0 flex items-center justify-center bg-[linear-gradient(180deg,#efe9de,#e2d9c8)] px-6">
       <div className="w-full max-w-xs rounded-2xl bg-white p-5 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.35)]">
         <p className={`${label} text-stone`}>Frisör · Trossö</p>
-        <p className="mt-1 text-xl font-semibold tracking-tight">Din salong</p>
+        <p className="mt-1 text-lg font-semibold tracking-tight">Din salong</p>
         <p className="mt-0.5 text-base text-stone">fr. 250 kr · Klippning</p>
         <div className="relative mt-4">
           <span className="scene-pulse absolute inset-0 rounded-lg bg-flame" />

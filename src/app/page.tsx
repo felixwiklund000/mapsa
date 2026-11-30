@@ -44,7 +44,7 @@ function Hero() {
   return (
     <div>
       <h1 className="max-w-[14ch] font-serif text-display text-balance">Se vad det kostar innan du bokar.</h1>
-      <p className="mt-5 max-w-[46ch] text-lg text-stone sm:text-xl">
+      <p className="mt-5 max-w-[46ch] text-lg text-stone">
         Frisörer, massörer, PT och fler i Blekinge – på en karta, med priset.
       </p>
       <div className="mt-8 max-w-xl">

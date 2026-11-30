@@ -3,15 +3,17 @@
 //
 //   https://mapsa-eight.vercel.app/admin/anmalningar.xlsx
 //
-// Skyddad med lösenord (HTTP Basic Auth: webbläsaren frågar). Användarnamn
-// "mapsa", lösenordet i miljövariabeln ADMIN_PASSWORD (Vercel). Saknas den är
-// sidan avstängd (404). Läser via den egna läsrollen (DATABASE_ADMIN_URL).
+// Inloggad i adminpanelen (/admin) laddar man ner direkt. Utan inloggning:
+// HTTP Basic Auth (webbläsaren frågar) med användarnamn "mapsa" och lösenordet
+// i ADMIN_PASSWORD – saknas det går det bara inloggad. Läser via adminrollen
+// (DATABASE_ADMIN_URL).
 
 import { createHash, timingSafeEqual } from "node:crypto";
 import ExcelJS from "exceljs";
 import { connection } from "next/server";
 import { getCategory } from "@/lib/categories";
 import { getAdminSql } from "@/lib/db/client";
+import { sessionFromCookieHeader } from "@/lib/admin-auth";
 
 
 const USER = "mapsa";
@@ -22,8 +24,8 @@ const STATUS: Record<string, string> = { ny: "Ny", godkand: "Godkänd", nekad: "
 
 export async function GET(request: Request): Promise<Response> {
   await connection(); // körs vid varje anrop – aldrig byggd i förväg
-  const password = process.env.ADMIN_PASSWORD;
-  if (!password || password.length < 12) return new Response("Finns inte", { status: 404 });
+  // ADMIN_PASSWORD behövs bara för nedladdning utan inloggning (t.ex. i Excel direkt).
+  const password = process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length >= 12 ? process.env.ADMIN_PASSWORD : null;
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "okänd";
   const now = Date.now();
@@ -32,7 +34,9 @@ export async function GET(request: Request): Promise<Response> {
     return new Response("För många försök. Vänta en stund.", { status: 429, headers: { "Retry-After": "900" } });
   }
 
-  if (!authorized(request.headers.get("authorization"), password)) {
+  // Inloggad i adminpanelen räcker; annars lösenord (Basic Auth).
+  const loggedIn = sessionFromCookieHeader(request.headers.get("cookie")) !== null;
+  if (!loggedIn && (!password || !authorized(request.headers.get("authorization"), password))) {
     const next = f && f.until > now ? { count: f.count + 1, until: f.until } : { count: 1, until: now + 15 * 60_000 };
     fails.set(ip, next);
     await new Promise((r) => setTimeout(r, 400)); // gör gissningar långsamma

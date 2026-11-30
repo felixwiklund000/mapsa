@@ -267,7 +267,7 @@ function StoryCards({ hero, pills, card }: { hero: ReactNode; pills: StoryPill[]
         {STEPS.map((text, i) => (
           <li key={text} className="flex flex-col rounded-3xl bg-sand-light p-6">
             <p className="font-mono text-xs tracking-[0.08em] text-stone uppercase">Steg {i + 1}</p>
-            <h2 className="mt-3 font-serif text-3xl text-balance">{text}</h2>
+            <h2 className="mt-3 font-serif text-2xl text-balance">{text}</h2>
             <div inert className="mt-6 text-ink">
               {i === 0 && <SearchBarPreview text={QUERY} />}
               {i === 1 && (

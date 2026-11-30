@@ -21,12 +21,13 @@ const SITE = (process.env.SITE_URL || "https://mapsa-eight.vercel.app").replace(
 /** Får bekräftelsen skickas? (Spärr mot att formuläret används för att spamma andra.) */
 export type SendPolicy = { confirmation: boolean };
 
-export async function sendSignupMails(id: number, a: NewApplication, policy: SendPolicy): Promise<void> {
+/** Gmail-anslutningen, eller null om uppgifterna saknas. */
+function gmail(): { transport: ReturnType<typeof nodemailer.createTransport>; user: string } | null {
   const user = process.env.GMAIL_USER;
   const pass = process.env.GMAIL_APP_PASSWORD;
   if (!user || !pass) {
     console.warn("Mejl skickas inte: GMAIL_USER eller GMAIL_APP_PASSWORD saknas.");
-    return;
+    return null;
   }
   const transport = nodemailer.createTransport({
     host: "smtp.gmail.com",
@@ -36,6 +37,42 @@ export async function sendSignupMails(id: number, a: NewApplication, policy: Sen
     connectionTimeout: 8000,
     socketTimeout: 8000,
   });
+  return { transport, user };
+}
+
+/** Inloggningslänk till adminpanelen. Returnerar false om mejlet inte gick iväg. */
+export async function sendLoginLink(to: string, url: string): Promise<boolean> {
+  const g = gmail();
+  if (!g) return false;
+  const html = `<!doctype html><html lang="sv"><body style="margin:0;background:#ede6d9;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#141312;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:480px;background:#ffffff;border-radius:20px;">
+<tr><td style="padding:32px 28px;">
+<p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#6f695e;">MAPSA ADMIN</p>
+<h1 style="margin:0 0 12px;font-size:24px;">Logga in</h1>
+<p style="margin:0 0 24px;font-size:15px;line-height:1.55;color:#4a4640;">Tryck på knappen för att logga in i adminpanelen. Länken gäller i 15 minuter.</p>
+<a href="${escapeHtml(url)}" style="display:inline-block;background:#141312;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:13px 22px;border-radius:999px;">Logga in på Mapsa admin</a>
+<p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#6f695e;">Bad du inte om det här? Då kan du strunta i mejlet – ingen kommer in utan länken.</p>
+</td></tr></table></td></tr></table></body></html>`;
+  try {
+    await g.transport.sendMail({
+      from: { name: "Mapsa UF", address: g.user },
+      to,
+      subject: "Din inloggningslänk till Mapsa admin",
+      text: `Logga in i Mapsas adminpanel (länken gäller i 15 minuter):\n\n${url}\n\nBad du inte om det här? Strunta i mejlet.`,
+      html,
+    });
+    return true;
+  } catch (err) {
+    console.error("Inloggningslänken kunde inte skickas", err);
+    return false;
+  }
+}
+
+export async function sendSignupMails(id: number, a: NewApplication, policy: SendPolicy): Promise<void> {
+  const g = gmail();
+  if (!g) return;
+  const { transport, user } = g;
   const from = { name: "Mapsa UF", address: user };
   const team = process.env.NOTIFY_EMAIL || user;
 
@@ -168,7 +205,7 @@ function teamText(id: number, a: NewApplication): string {
     `Kontakt: ${oneLine(a.kontaktnamn)}, ${a.mejl}${a.telefon ? `, ${oneLine(a.telefon)}` : ""}`,
     a.kalla ? `Källa: ${oneLine(a.kalla)}` : "",
     "",
-    `Alla anmälningar i Excel: ${SITE}/admin/anmalningar.xlsx`,
+    `Granska i adminpanelen: ${SITE}/admin/anmalningar`,
   ]
     .filter((l, i, arr) => l !== "" || arr[i - 1] !== "")
     .join("\n");
