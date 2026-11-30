@@ -1,13 +1,15 @@
 "use client";
 
-// "Karlskrona ⌄" under Mapsa-namnet: visar att orten går att byta. Fler orter
-// läggs till i lib/places.ts; de som inte är igång än står som "Snart".
+// Ortväljaren: en ruta med kartutsnitt och ortnamn. Visar att orten går att
+// byta; fler orter läggs till i lib/places.ts ("Snart" tills de är igång).
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, MapPin } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import type { Place } from "@/lib/places";
 
-export function PlacePicker({ places, current }: { places: Pick<Place, "slug" | "name" | "region" | "active">[]; current: string }) {
+type P = Pick<Place, "slug" | "name" | "region" | "active">;
+
+export function PlacePicker({ places, current, thumb, variant = "chip" }: { places: P[]; current: string; thumb?: string; variant?: "chip" | "text" }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLSpanElement>(null);
   const place = places.find((p) => p.slug === current) ?? places[0];
@@ -28,28 +30,46 @@ export function PlacePicker({ places, current }: { places: Pick<Place, "slug" | 
 
   return (
     <span ref={root} className="relative inline-block">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-haspopup="listbox"
-        aria-label={`Ort: ${place.name}. Byt ort`}
-        className="group inline-flex items-center gap-2 rounded-full text-left text-stone transition-colors hover:text-panel"
-      >
-        <span>{place.name}</span>
-        <span className="flex size-9 items-center justify-center rounded-full bg-white/70 ring-1 ring-black/5 transition-colors group-hover:bg-white sm:size-11">
-          <ChevronDown className={`size-5 transition-transform ${open ? "rotate-180" : ""}`} strokeWidth={2.25} aria-hidden />
-        </span>
-      </button>
+      {variant === "chip" ? (
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-haspopup="listbox"
+          aria-label={`Ort: ${place.name}. Byt ort`}
+          className="flex h-12 items-center gap-3 border border-black/10 bg-[#ecebe6] pr-1.5 pl-4 font-mono text-sm text-ink transition-colors hover:bg-white"
+        >
+          {place.name}
+          {thumb ? (
+            <span className="size-9 bg-cover bg-center grayscale-[30%]" style={{ backgroundImage: `url(${thumb})` }} />
+          ) : (
+            <ChevronDown className="size-4" aria-hidden />
+          )}
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-haspopup="listbox"
+          aria-label={`Ort: ${place.name}. Byt ort`}
+          className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.18em] text-[#6b675f] uppercase hover:text-ink"
+        >
+          {place.name}
+          <ChevronDown className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+        </button>
+      )}
       {open && (
         <span
           role="listbox"
           aria-label="Välj ort"
-          className="absolute top-[calc(100%+10px)] left-0 z-40 block w-[260px] rounded-2xl border border-line bg-canvas p-2 font-sans text-base text-ink shadow-[0_8px_28px_rgb(0_0_0/0.16)]"
+          className={`absolute top-[calc(100%+8px)] z-50 block w-[240px] border border-black/10 bg-white p-1.5 text-left font-mono text-sm text-ink shadow-[0_16px_40px_-20px_rgb(0_0_0/0.35)] ${
+            variant === "text" ? "left-1/2 -translate-x-1/2" : "left-0"
+          }`}
         >
           {regions.map((r) => (
             <span key={r} className="block">
-              <span className="block px-3 pt-2 pb-1 text-xs font-semibold text-muted">{r}</span>
+              <span className="block px-3 pt-2 pb-1 text-[11px] tracking-[0.12em] text-[#6b675f] uppercase">{r}</span>
               {places
                 .filter((p) => p.region === r)
                 .map((p) => (
@@ -59,20 +79,14 @@ export function PlacePicker({ places, current }: { places: Pick<Place, "slug" | 
                     aria-selected={p.slug === place.slug}
                     aria-disabled={!p.active}
                     onClick={() => p.active && setOpen(false)}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] ${p.active ? "cursor-pointer font-semibold hover:bg-fill" : "text-muted"}`}
+                    className={`flex items-center gap-3 px-3 py-2.5 ${p.active ? "cursor-pointer hover:bg-[#ecebe6]" : "text-[#9a968d]"}`}
                   >
-                    <MapPin className="size-4 shrink-0" strokeWidth={2} aria-hidden />
                     <span className="flex-1">{p.name}</span>
-                    {p.slug === place.slug ? (
-                      <Check className="size-4" strokeWidth={2.5} aria-hidden />
-                    ) : (
-                      !p.active && <span className="rounded-full bg-fill px-2 py-0.5 text-xs font-semibold">Snart</span>
-                    )}
+                    {p.slug === place.slug ? <Check className="size-4" strokeWidth={2.5} aria-hidden /> : !p.active && <span className="text-[11px] tracking-[0.12em] uppercase">Snart</span>}
                   </span>
                 ))}
             </span>
           ))}
-          <span className="mt-1 block border-t border-line px-3 pt-2.5 pb-1.5 text-xs text-muted">Fler orter kommer.</span>
         </span>
       )}
     </span>

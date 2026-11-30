@@ -6,6 +6,7 @@
 //
 // variant="pill"  – i sidhuvuden (desktop, profilsidor, företagssidan)
 // variant="round" – rund 60 px knapp bredvid sökfältet på mobilen
+// variant="square" – fyrkantig 48 px knapp (startsidan)
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
@@ -37,7 +38,7 @@ export function SiteMenu({
   current,
   className = "",
 }: {
-  variant?: "pill" | "round";
+  variant?: "pill" | "round" | "square";
   current?: "/" | "/karta" | "/foretag";
   className?: string;
 }) {
@@ -88,7 +89,9 @@ export function SiteMenu({
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
         className={
-          variant === "round"
+          variant === "square"
+            ? "flex size-12 items-center justify-center border border-black/10 bg-white transition-colors hover:bg-[#ecebe6]"
+            : variant === "round"
             ? "pressable flex size-15 items-center justify-center rounded-full border border-line bg-canvas shadow-float"
             : `pressable flex h-11 items-center gap-2.5 rounded-full border border-line bg-canvas py-1 pr-1.5 pl-3.5 transition-shadow hover:shadow-[0_2px_8px_rgb(0_0_0/0.12)] ${
                 open ? "shadow-[0_2px_8px_rgb(0_0_0/0.12)]" : ""
