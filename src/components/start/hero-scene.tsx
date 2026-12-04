@@ -29,7 +29,7 @@ export function HeroScene() {
     if (!canRun3D()) return;
     const start = () => setLive(true);
     const idle = (cb: () => void) =>
-      "requestIdleCallback" in window ? window.requestIdleCallback(cb, { timeout: 2000 }) : window.setTimeout(cb, 600);
+      typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(cb, { timeout: 2000 }) : setTimeout(cb, 600);
     if (document.readyState === "complete") idle(start);
     else window.addEventListener("load", () => idle(start), { once: true });
   }, []);
