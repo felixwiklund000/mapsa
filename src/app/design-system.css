@@ -473,3 +473,95 @@ body {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   MAPSA v2 – en design för hela sajten
+   En huvudfärg (ink), en accent (orange), ett typsnitt (Inter),
+   fyra textstorlekar (hero / 2xl / base / sm), en radie, samma knappar och kort.
+   ========================================================================== */
+:root {
+  --m-bg: #f6f3ee; /* bakgrund */
+  --m-surface: #ffffff; /* kort */
+  --m-ink: #16140f; /* huvudfärg: text, primärknapp */
+  --m-accent: #ff5a1f; /* accent: prislappar och markeringar */
+  --m-muted: #6b665c; /* dämpad text */
+  --m-line: #e6e0d4; /* linjer och kantlinjer */
+  --m-radius: 14px; /* samma radie överallt */
+}
+
+@theme inline {
+  --color-m-bg: var(--m-bg);
+  --color-m-surface: var(--m-surface);
+  --color-m-ink: var(--m-ink);
+  --color-m-accent: var(--m-accent);
+  --color-m-muted: var(--m-muted);
+  --color-m-line: var(--m-line);
+  --radius-ui: var(--m-radius);
+
+  /* Rubrik på startsidan. Övriga storlekar: 2xl (24), base (16), sm (14). */
+  --text-hero: clamp(2.5rem, 1.6rem + 3.4vw, 4.25rem);
+  --text-hero--line-height: 1.02;
+  --text-hero--letter-spacing: -0.035em;
+}
+
+@utility btn-main {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 22px;
+  border-radius: var(--m-radius);
+  background: var(--m-ink);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: transform 150ms ease-out, opacity 150ms ease-out;
+  &:hover {
+    opacity: 0.88;
+  }
+  &:active {
+    transform: scale(0.98);
+  }
+}
+@utility btn-alt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 22px;
+  border-radius: var(--m-radius);
+  background: var(--m-surface);
+  color: var(--m-ink);
+  box-shadow: inset 0 0 0 1px var(--m-line);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+  &:hover {
+    box-shadow: inset 0 0 0 1px var(--m-ink);
+  }
+  &:active {
+    transform: scale(0.98);
+  }
+}
+@utility card {
+  background: var(--m-surface);
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+}
+@utility wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
+  @media (min-width: 768px) {
+    padding-left: max(40px, env(safe-area-inset-left));
+    padding-right: max(40px, env(safe-area-inset-right));
+  }
+}
