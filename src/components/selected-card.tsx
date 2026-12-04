@@ -18,12 +18,14 @@ export type CardItem = {
   categoryName: string;
   area: string;
   priceText: string | null;
+  /** Vad de erbjuder (tjänster), t.ex. "Klippning · Färg". */
+  offer?: string | null;
   booking: { href: string; external: boolean } | null;
   /** Mellan/VIP: Utvald-märke. */
   featured?: boolean;
 };
 
-/** onClose saknas = visningsexempel (startsidan): ingen stängknapp. */
+/** onClose saknas = visningsexempel: ingen stängknapp. */
 export function SelectedCard({ item, onClose }: { item: CardItem; onClose?: () => void }) {
   return (
     <article aria-label={item.name} className="relative">
@@ -39,18 +41,19 @@ export function SelectedCard({ item, onClose }: { item: CardItem; onClose?: () =
       )}
 
       <div className={`flex items-center gap-4 ${onClose ? "pr-10" : ""}`}>
-        <Photo src={item.image} alt={item.name} category={item.category} className="size-16 shrink-0 rounded-xl" />
+        <Photo src={item.image} alt={item.name} category={item.category} className="size-16 shrink-0 rounded-ui" />
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-2">
-            <h2 className="truncate text-lg font-semibold">{item.name}</h2>
+            <h2 className="truncate text-base font-medium">{item.name}</h2>
             {item.featured && <FeaturedBadge />}
           </div>
           <p className="truncate text-sm text-muted">
             {item.categoryName} · {item.area}
           </p>
-          {item.priceText && <p className="mt-0.5 text-base font-semibold">{item.priceText}</p>}
+          {item.priceText && <p className="mt-0.5 text-base font-medium">{item.priceText}</p>}
         </div>
       </div>
+      {item.offer && <p className="mt-3 text-sm">{item.offer}</p>}
 
       <div className="mt-4 flex items-center gap-2">
         {item.booking ? (
@@ -62,7 +65,7 @@ export function SelectedCard({ item, onClose }: { item: CardItem; onClose?: () =
               label="Boka"
               className="tap-guard flex-1"
             />
-            <Link href={item.href} className="flex h-11 shrink-0 items-center px-3 text-sm font-semibold underline-offset-4 hover:underline">
+            <Link href={item.href} className="btn-secondary shrink-0">
               Mer info
             </Link>
           </>

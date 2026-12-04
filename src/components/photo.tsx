@@ -39,7 +39,7 @@ export function Photo({
       alt={alt}
       loading={eager ? "eager" : "lazy"}
       onError={() => setFailed(true)}
-      className={`bg-[#f2efe8] object-cover text-transparent ${className}`}
+      className={`bg-fill object-cover text-transparent ${className}`}
     />
   );
 }

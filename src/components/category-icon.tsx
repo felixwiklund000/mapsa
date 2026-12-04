@@ -12,20 +12,20 @@ const ICONS: Record<CategorySlug, LucideIcon> = {
   skonhet: Droplet,
 };
 
-/** Kategori-ikon på kategorins ljusa ton. Fyller ytan den får (className). */
+/** Kategori-ikon på grå yta. Fyller ytan den får (className). */
 export function CategoryTile({ category, label, className = "" }: { category?: string; label: string; className?: string }) {
   const c = category ? getCategory(category) : undefined;
   if (!c) {
     return (
-      <div role="img" aria-label={label} className={`flex items-center justify-center bg-[#f2efe8] text-[#b5ad9f] ${className}`}>
+      <div role="img" aria-label={label} className={`flex items-center justify-center bg-fill text-muted ${className}`}>
         <MapsaMark className="w-2/5 max-w-12" />
       </div>
     );
   }
   const Icon = ICONS[c.slug];
   return (
-    <div role="img" aria-label={label} className={`flex items-center justify-center ${className}`} style={{ background: c.tone.bg, color: c.tone.fg }}>
-      <Icon className="size-1/2 max-h-12 max-w-12" strokeWidth={1.75} aria-hidden />
+    <div role="img" aria-label={label} className={`flex items-center justify-center bg-fill text-ink ${className}`}>
+      <Icon className="size-1/2 max-h-12 max-w-12" strokeWidth={1.5} aria-hidden />
     </div>
   );
 }

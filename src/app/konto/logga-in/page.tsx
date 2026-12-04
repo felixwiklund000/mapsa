@@ -10,14 +10,14 @@ export default function KontoLoginPage() {
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-12">
       <LoginForm
         action={requestKontoLink}
-        badge="MITT FÖRETAG"
+        badge="Mitt företag"
         intro="Skriv mejladressen du anmälde företaget med, så skickar vi en inloggningslänk."
         placeholder="din@mejl.se"
       />
       <p className="text-sm text-muted">
         Inte med än?{" "}
-        <Link href="/foretag#anmal" className="font-semibold text-ink underline underline-offset-4">
-          Lägg upp ditt företag
+        <Link href="/foretag#anmal" className="font-medium text-ink underline underline-offset-4">
+          Anmäl ditt företag
         </Link>
       </p>
     </main>

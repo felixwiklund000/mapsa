@@ -42,7 +42,7 @@ async function Applications({ searchParams }: { searchParams: PageProps<"/admin/
             key={t.key}
             href={t.key === "ny" ? "/admin/anmalningar" : `/admin/anmalningar?visa=${t.key}`}
             aria-current={t.key === tab ? "page" : undefined}
-            className={`flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold ${
+            className={`flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium ${
               t.key === tab ? "bg-ink text-canvas" : "bg-canvas text-ink ring-1 ring-line hover:bg-fill"
             }`}
           >
@@ -59,11 +59,11 @@ async function Applications({ searchParams }: { searchParams: PageProps<"/admin/
       ) : (
         <ul className="space-y-3">
           {rows.map((a) => (
-            <li key={a.id} className="rounded-2xl border border-line bg-canvas p-5">
+            <li key={a.id} className="rounded-ui border border-line bg-canvas p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg font-semibold">{a.foretagsnamn}</h2>
+                    <h2 className="text-base font-medium">{a.foretagsnamn}</h2>
                     {a.status === "ny" && <Badge tone="flame">Ny</Badge>}
                     {a.status === "godkand" && <Badge tone="green">Godkänd</Badge>}
                     {a.status === "nekad" && <Badge tone="red">Nekad</Badge>}
@@ -73,7 +73,7 @@ async function Applications({ searchParams }: { searchParams: PageProps<"/admin/
                     {a.kalla ? ` · via ${a.kalla}` : ""}
                   </p>
                 </div>
-                <span className="rounded-full bg-flame px-3 py-1 text-sm font-bold text-white">fr. {a.pris.toLocaleString("sv-SE")} kr</span>
+                <span className="rounded-full bg-accent px-3 py-1 text-sm font-medium text-white">fr. {a.pris.toLocaleString("sv-SE")} kr</span>
               </div>
 
               <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
@@ -125,7 +125,7 @@ async function Applications({ searchParams }: { searchParams: PageProps<"/admin/
                   </form>
                 )}
                 {a.practitioner_slug && (
-                  <Link href={`/utovare/${a.practitioner_slug}`} className="inline-flex h-9 items-center rounded-full bg-fill px-4 text-sm font-semibold hover:bg-line">
+                  <Link href={`/utovare/${a.practitioner_slug}`} className="btn-secondary btn-sm">
                     Visa profilen
                   </Link>
                 )}

@@ -22,19 +22,19 @@ export function PractitionerRow({ practitioner: p }: { practitioner: Practitione
     <Link
       href={`/utovare/${p.slug}`}
       data-slug={p.slug}
-      className="pressable -mx-2 flex h-20 items-center gap-4 rounded-lg px-2 hover:bg-fill"
+      className="pressable -mx-2 flex h-20 items-center gap-4 rounded-ui px-2 hover:bg-fill"
     >
-      <Photo src={p.images[0]?.path} alt={p.name} category={p.category} className="size-16 shrink-0 rounded-lg" />
+      <Photo src={p.images[0]?.path} alt={p.name} category={p.category} className="size-16 shrink-0 rounded-ui" />
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-2">
-          <span className="truncate font-semibold">{p.name}</span>
+          <span className="truncate font-medium">{p.name}</span>
           {getPlan(p.level).featured && <FeaturedBadge />}
         </p>
         <p className="truncate text-sm text-muted">
           {getCategory(p.category)?.name} · {p.area}
         </p>
       </div>
-      {price !== null && <p className="shrink-0 font-semibold">fr. {formatPrice(price)}</p>}
+      {price !== null && <p className="shrink-0 font-medium">fr. {formatPrice(price)}</p>}
     </Link>
   );
 }

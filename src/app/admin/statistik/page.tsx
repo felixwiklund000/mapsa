@@ -42,10 +42,10 @@ async function Stats() {
                   <span className="truncate font-medium">
                     {c.name} <span className="font-normal text-muted">· {getCategory(c.category)?.name}</span>
                   </span>
-                  <span className="shrink-0 font-semibold">{c.booking_clicks}</span>
+                  <span className="shrink-0 font-medium">{c.booking_clicks}</span>
                 </div>
                 <div className="mt-1.5 h-2 rounded-full bg-fill">
-                  <div className="h-2 rounded-full bg-flame" style={{ width: `${(c.booking_clicks / max) * 100}%` }} />
+                  <div className="h-2 rounded-full bg-accent" style={{ width: `${(c.booking_clicks / max) * 100}%` }} />
                 </div>
               </li>
             ))}

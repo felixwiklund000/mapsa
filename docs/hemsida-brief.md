@@ -2,7 +2,7 @@
 
 Lägg filen i repot som `docs/hemsida-brief.md`. Claude Code ska läsa den innan varje steg.
 
-> **Kartan är platt 2D – inga 3D-effekter eller kamerafärder.** Det ersätter allt som tidigare stod här om 3D, drönarflygning, pitch, kamerarotation och kamera-animationer (se avsnitt 4). Undantag: kartsidan zoomar in en gång när den öppnas (avsnitt 4). 3D finns bara som illustration: staden på `/foretag`.
+> **Kartan är platt 2D – inga 3D-effekter eller kamerafärder** (se avsnitt 4). 3D finns bara som illustration: staden på startsidan. Designen beskrivs i `docs/design-spec.md`.
 
 ---
 
@@ -22,7 +22,7 @@ Lägg filen i repot som `docs/hemsida-brief.md`. Claude Code ska läsa den innan
 
 | Sida | För vem | Syfte |
 |---|---|---|
-| `/` | Kunder | Startsidan "Mapsa Karlskrona": sök, kartbild över orten (tryck → kartan) och "Jag letar efter …". |
+| `/` | Kunder (och företag) | Startsidan: vad Mapsa är, "Öppna kartan" och "Anmäl ditt företag". |
 | `/karta` | Kunder | Kartan. Sök, se priser, boka. |
 | `/foretag` | Företagare | Berättelsen + anmälan i ett flöde |
 | `/foretag/tack` | Företagare | Bekräftelse och vad som händer nu |
@@ -36,13 +36,15 @@ Ta bort: nuvarande flikar (Kartan/Profilen/Statistik/Bokning), statistikraden (6
 
 ---
 
-## 4a. `/` – startsidan ("Mapsa Karlskrona")
+## 4a. `/` – startsidan
 
-- **Namn med ort:** stort "Mapsa" och under det orten, "Karlskrona", med en liten väljare. Orterna finns i `src/lib/places.ts`; de som inte är igång (Ronneby, Karlshamn, Sölvesborg) står som "Snart". Senare kan orterna heta t.ex. Mapsa Östermalm eller Mapsa Nacka.
-- **Kartbild över orten:** en bild i sidans kartstil (en per ort, `public/orter/`) med de riktiga prislapparna placerade exakt (Web Mercator, samma kamera som bilden). Lappar som skulle krocka blir ett kluster med antal. Hela bilden är en länk: tryck → bilden zoomar in och tonar över till `/karta`, som zoomar in på alla utövare. En list nertill med "Öppna kartan" visar tydligt att man ska trycka.
-- **Jag letar efter …:** rutor med ikon (Frisör, PT, Massage, Naglar, Hål i öronen, Fransar & bryn, Hudvård, Naprapat, Kiropraktor) som öppnar kartan filtrerad – kategori eller sökning (`src/lib/interests.ts`). Sökningen förstår vanliga synonymer (t.ex. naglar → manikyr, gellack).
-- **Sök** och en ruta för företag längst ner.
-- Ingen 3D på startsidan (jordklotet är borttaget).
+Mål: förstå Mapsa på 5 sekunder och boka eller anmäla sig på en minut.
+
+- **Hero:** etiketten "Nu i Karlskrona", rubriken "Se priset innan du bokar.", en mening och två knappar: **Öppna kartan** (primär) och **Anmäl ditt företag**. På 375 px syns allt utan att man scrollar.
+- **3D-staden** i en grå panel under heron. En stillbild (`public/scen/`) visas först; 3D:n laddas när sidan är klar. Vid reducerad rörelse, sparat data, svag enhet eller utan WebGL visas bara stillbilden. Priserna i staden är exempel.
+- **Så funkar det:** tre steg för den som bokar.
+- **För företag:** vad man får, vad det kostar (gratis att komma igång; Bas, Mellan, VIP) och anmälan i tre steg.
+- **Frågor** (fyra) och **sidfot** med kontakt och att Mapsa är ett UF-företag.
 
 ## 4. `/karta` – kartan
 
@@ -52,7 +54,7 @@ Inga marknadsföringssektioner. Bara produkten. Minimalistiskt: kunden ser prisl
 - **Platt 2D:** pitch 0 och bearing 0. Kartan går inte att luta eller rotera. Inga 3D-hus, ingen terräng och ingen himmel. Man kan panorera och zooma.
 - **Lugn kartstil:** dämpade färger i sidans toner, inga POI-ikoner och få etiketter (orter, stadsdelar och gatunamn när man zoomat in).
 - **Kameran rör sig bara när:**
-  1. sidan öppnas: kartan står utzoomad medan den laddar och zoomar sedan in (`fitBounds`, cirka 1,6 s, en gång) på alla utövare som visas. Vid `prefers-reduced-motion`: direkt, utan animation.
+  1. sidan öppnas: kartan visar direkt alla utövare (ingen inzoomning).
   2. filter eller sökning ändras: `fitBounds`, cirka 400 ms.
   3. man trycker på ett kluster: zoom in tills klustret delas, cirka 400 ms.
   4. man väljer en utövare: ingen zoom och ingen flygning. Bara ett kort `panBy` (cirka 300 ms) om lappen annars hamnar bakom kortet eller sökrutan.
@@ -60,7 +62,7 @@ Inga marknadsföringssektioner. Bara produkten. Minimalistiskt: kunden ser prisl
   Padding räknas från sökrutans och bottenpanelens verkliga höjd, så att ingen prislapp hamnar bakom dem. Vid `prefers-reduced-motion` är alla tider 0.
 - **Prislappar:** en liten pill, "250 kr", i accentfärgen. Vald lapp är mörk och lite större. Överlappande lappar slås ihop till ett kluster med antalet. Tryckytan är minst 44×44 px. Inget annat ritas på kartan.
 - **Tryck på en prislapp eller en rad i listan:** lappen markeras och ett kompakt kort ersätter listan.
-  - Kortet visar bild (eller kategori-ikon på färgad bakgrund), namn, kategori · område och "fr. 250 kr".
+  - Kortet visar bild (eller kategori-ikon), namn, kategori · område, "fr. 250 kr" och vad de erbjuder (de tre billigaste tjänsterna).
   - **Boka ↗** öppnas i ny flik. "Mer info" leder till `/utovare/[slug]`.
   - Kortet stängs med tryck på kartan, ✕ eller svep nedåt.
   - Adressen blir `/?vald=<slug>`, som går att dela, men kameran rör sig inte.
@@ -147,7 +149,7 @@ Formuläret i steg, med förhandsvisningen som uppdateras direkt:
 ## 8. Julmarknaden
 
 - `/karta?visning=1`: helskärm, inga menyer. Kartan står still, utan kameraloop. Efter 20 sekunder utan att någon rör skärmen öppnas kortet för utövarna, en i taget. Vid beröring: vanlig karta.
-- QR-koder pekar på `/?ref=julmarknad` och `/foretag?ref=julmarknad`. `ref` sparas med anmälan.
+- QR-koder pekar på `/?ref=julmarknad` och `/foretag?ref=julmarknad`. `ref` sparas med anmälan. Utskriftsfärdig QR för "Anmäl ditt företag": `docs/qr/anmal-ditt-foretag-a4.png` (A4, 300 dpi) och `docs/qr/anmal-ditt-foretag-qr.png` (bara koden).
 
 ## 9. Prestanda
 

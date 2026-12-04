@@ -32,7 +32,7 @@ async function Overview() {
             <div className="flex flex-wrap items-start justify-between gap-3 p-5">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-lg font-semibold">{a.foretagsnamn}</h2>
+                  <h2 className="text-base font-medium">{a.foretagsnamn}</h2>
                   {a.status === "ny" ? <Badge tone="flame">Under granskning</Badge> : <Badge tone="red">Inte godkänd</Badge>}
                 </div>
                 <p className="mt-0.5 text-sm text-muted">
@@ -57,10 +57,10 @@ async function Overview() {
           return (
             <Panel key={c.id}>
               <div className="flex flex-wrap items-center gap-4 p-5">
-                <Photo src={c.images[0]?.path} alt={c.name} category={c.category} className="size-16 shrink-0 rounded-xl" />
+                <Photo src={c.images[0]?.path} alt={c.name} category={c.category} className="size-16 shrink-0 rounded-ui" />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg font-semibold">{c.name}</h2>
+                    <h2 className="text-base font-medium">{c.name}</h2>
                     {live ? <Badge tone="green">Syns på kartan</Badge> : <Badge>Dold just nu</Badge>}
                     <Badge tone={c.level === "grundlistning" ? "neutral" : "dark"}>{plan.name}</Badge>
                   </div>
@@ -75,7 +75,7 @@ async function Overview() {
                 <div className="bg-canvas p-5">
                   <p className="text-sm text-muted">Klick till din bokning</p>
                   {plan.stats ? (
-                    <p className="mt-1 text-2xl font-bold">{c.booking_clicks.toLocaleString("sv-SE")}</p>
+                    <p className="mt-1 text-2xl font-medium">{c.booking_clicks.toLocaleString("sv-SE")}</p>
                   ) : (
                     <p className="mt-1.5 flex items-center gap-1.5 text-sm">
                       <Lock className="size-4 text-muted" aria-hidden /> Ingår i Mellan och VIP
@@ -84,24 +84,24 @@ async function Overview() {
                 </div>
                 <div className="bg-canvas p-5">
                   <p className="text-sm text-muted">Tjänster</p>
-                  <p className="mt-1 text-2xl font-bold">{c.services.length}</p>
+                  <p className="mt-1 text-2xl font-medium">{c.services.length}</p>
                 </div>
                 <div className="bg-canvas p-5">
                   <p className="text-sm text-muted">Bilder</p>
-                  <p className="mt-1 text-2xl font-bold">
+                  <p className="mt-1 text-2xl font-medium">
                     {c.images.length} <span className="text-base font-medium text-muted">av {plan.images}</span>
                   </p>
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-2 border-t border-line p-4">
-                <Link href={`/konto/redigera?id=${c.id}`} className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-canvas">
+                <Link href={`/konto/redigera?id=${c.id}`} className="btn-primary btn-sm">
                   <Pencil className="size-4" aria-hidden /> Redigera profil
                 </Link>
-                <Link href={`/utovare/${c.slug}`} className="inline-flex h-10 items-center gap-2 rounded-full bg-fill px-4 text-sm font-semibold hover:bg-line">
+                <Link href={`/utovare/${c.slug}`} className="btn-secondary btn-sm">
                   Se din profil <ArrowRight className="size-4" aria-hidden />
                 </Link>
-                <Link href={`/konto/prenumeration?id=${c.id}`} className="inline-flex h-10 items-center gap-2 rounded-full bg-fill px-4 text-sm font-semibold hover:bg-line">
+                <Link href={`/konto/prenumeration?id=${c.id}`} className="btn-secondary btn-sm">
                   <Sparkles className="size-4" aria-hidden /> {c.level === "grundlistning" ? "Uppgradera" : "Din plan"}
                 </Link>
               </div>
@@ -112,10 +112,10 @@ async function Overview() {
         {applications.length === 0 && companies.length === 0 && (
           <Panel>
             <div className="px-5 py-10 text-center">
-              <p className="font-semibold">Inget företag kopplat till {email} än.</p>
+              <p className="font-medium">Inget företag kopplat till {email} än.</p>
               <p className="mt-1 text-sm text-muted">Anmälde du med en annan mejladress? Logga ut och logga in med den.</p>
               <Link href="/foretag#anmal" className="btn-primary mt-5 inline-flex px-6">
-                Lägg upp ditt företag
+                Anmäl ditt företag
               </Link>
             </div>
           </Panel>

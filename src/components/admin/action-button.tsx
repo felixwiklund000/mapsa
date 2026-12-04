@@ -22,7 +22,7 @@ export function ActionButton({
   const styles = {
     primary: "bg-ink text-canvas hover:bg-ink/90",
     secondary: "bg-fill text-ink hover:bg-line",
-    danger: "text-[#b3261e] hover:bg-[#fbe9e7]",
+    danger: "text-danger hover:bg-danger-soft",
     ghost: "text-muted hover:bg-fill hover:text-ink",
   };
   return (
@@ -34,7 +34,7 @@ export function ActionButton({
       onClick={(e) => {
         if (confirm && !window.confirm(confirm)) e.preventDefault();
       }}
-      className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors disabled:opacity-50 ${styles[variant]}`}
+      className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-ui px-4 text-sm font-medium transition-colors disabled:opacity-50 ${styles[variant]}`}
     >
       {pending ? "Vänta…" : children}
     </button>

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ChevronDown } from "lucide-react";
-import { Logo } from "@/components/site-header";
+import { ArrowRight, Check, ChevronDown } from "lucide-react";
+import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { HeroScene } from "@/components/start/hero-scene";
 import { PLANS } from "@/lib/plans";
-import { CONTACT_EMAIL } from "@/lib/contact";
 
 // Startsidan. Mål: förstå Mapsa på 5 sekunder, boka eller anmäla sig på en
 // minut. Texterna bygger på docs/hemsida-brief.md och det sajten faktiskt gör –
@@ -54,49 +53,40 @@ const FAQ = [
 
 export default function StartPage() {
   return (
-    <div className="min-h-dvh bg-m-bg text-m-ink">
-      <header className="pt-[env(safe-area-inset-top)]">
-        <div className="wrap flex h-16 items-center justify-between">
-          <Logo />
-          <nav aria-label="Huvudmeny" className="flex items-center gap-1 text-sm font-medium">
-            <Link href="/karta" className="hidden rounded-ui px-3 py-2 hover:bg-m-surface sm:block">
-              Kartan
-            </Link>
-            <a href="#foretag" className="rounded-ui px-3 py-2 hover:bg-m-surface">
-              För företag
-            </a>
-          </nav>
-        </div>
-      </header>
+    <div className="min-h-dvh bg-canvas text-ink">
+      <SiteHeader />
 
       <main>
         {/* ---------- Hero ---------- */}
-        <section className="wrap grid items-center gap-6 pt-6 pb-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-10 md:pt-10 md:pb-12">
-          <div>
-            <h1 className="text-hero font-semibold text-balance">Se priset innan du bokar.</h1>
-            <p className="mt-4 max-w-md text-base text-m-muted md:mt-6">
-              Frisörer, massörer, PT och fler i Karlskrona på en karta, med priset. Tryck på en prislapp och boka direkt hos
-              dem.
-            </p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row md:mt-8">
-              <Link href="/karta" className="btn-main">
-                Öppna kartan
-                <ArrowRight className="size-4" strokeWidth={2.25} aria-hidden />
-              </Link>
-              <Link href={SIGNUP} className="btn-alt">
-                Anmäl ditt företag
-              </Link>
-            </div>
-          </div>
-          <div className="aspect-[4/3] w-full md:aspect-square">
-            <HeroScene />
+        <section className="page-container pt-10 text-center md:pt-20">
+          <span className="eyebrow">Nu i Karlskrona</span>
+          <h1 className="mx-auto mt-6 max-w-3xl text-hero font-medium text-balance">Se priset innan du bokar.</h1>
+          <p className="mx-auto mt-5 max-w-xl text-base text-muted">
+            Frisörer, massörer, PT och fler på en karta, med priset. Tryck på en prislapp och boka direkt hos dem.
+          </p>
+          <div className="mx-auto mt-8 flex max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
+            <Link href="/karta" className="btn-primary">
+              Öppna kartan
+              <ArrowRight className="size-4" strokeWidth={2.25} aria-hidden />
+            </Link>
+            <Link href={SIGNUP} className="btn-secondary">
+              Anmäl ditt företag
+            </Link>
           </div>
         </section>
 
+        <div className="page-container mt-12 md:mt-16">
+          <div className="overflow-hidden rounded-panel bg-fill">
+            <div className="mx-auto aspect-[4/3] max-w-[780px]">
+              <HeroScene />
+            </div>
+          </div>
+        </div>
+
         {/* ---------- Så funkar det ---------- */}
-        <section id="sa-funkar-det" className="wrap scroll-mt-8 pt-6 pb-16 md:pt-8 md:pb-24">
-          <h2 className="text-2xl font-semibold">Så funkar det</h2>
-          <ol className="mt-8 grid gap-4 md:grid-cols-3">
+        <section id="sa-funkar-det" className="page-container scroll-mt-20 py-20 md:py-28">
+          <h2 className="text-2xl font-medium">Så funkar det</h2>
+          <ol className="mt-10 grid gap-3 md:grid-cols-3">
             {STEPS.map((s, i) => (
               <Step key={s.title} n={i + 1} {...s} />
             ))}
@@ -104,41 +94,40 @@ export default function StartPage() {
         </section>
 
         {/* ---------- För företag ---------- */}
-        <section id="foretag" className="scroll-mt-8 bg-m-ink py-16 text-white md:py-24">
-          <div className="wrap grid gap-10 md:grid-cols-2 md:gap-16">
+        <section id="foretag" className="page-container scroll-mt-20">
+          <div className="grid gap-10 rounded-panel bg-fill p-6 md:grid-cols-2 md:gap-16 md:p-14">
             <div>
-              <h2 className="text-2xl font-semibold">Har du ett företag?</h2>
-              <p className="mt-4 max-w-md text-base text-white/70">
-                Syns på kartan med ditt pris, så att kunderna i Karlskrona hittar dig och bokar i den bokning du redan har.
+              <span className="eyebrow">För företag</span>
+              <h2 className="mt-6 text-2xl font-medium">Syns på kartan med ditt pris.</h2>
+              <p className="mt-4 max-w-md text-base text-muted">
+                Kunderna i Karlskrona hittar dig och bokar i den bokning du redan har.
               </p>
               <ul className="mt-8 grid gap-3 text-base">
                 {[...FREE.features.slice(0, 3), "Ingen provision"].map((f) => (
                   <li key={f} className="flex items-center gap-3">
-                    <span className="size-1.5 shrink-0 rounded-full bg-m-accent" aria-hidden />
+                    <Check className="size-4 shrink-0 text-accent" strokeWidth={2.5} aria-hidden />
                     {f}
                   </li>
                 ))}
               </ul>
               <p className="mt-8 text-base">
-                <span className="font-semibold">Gratis att komma igång.</span>{" "}
-                <span className="text-white/70">Vill du synas mer: {PAID.map((p) => `${p.name} ${p.priceSek} kr/mån`).join(" · ")}.</span>
+                <span className="font-medium">Gratis att komma igång.</span>{" "}
+                <span className="text-muted">Vill du synas mer: {PAID.map((p) => `${p.name} ${p.priceSek} kr/mån`).join(" · ")}.</span>
               </p>
             </div>
-            <div>
+            <div className="flex flex-col justify-center">
               <ol className="grid gap-3">
                 {COMPANY_STEPS.map((s, i) => (
-                  <li key={s.title} className="flex gap-4 rounded-ui border border-white/15 p-5">
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-sm font-semibold text-m-ink">
-                      {i + 1}
-                    </span>
+                  <li key={s.title} className="card flex gap-4 p-5">
+                    <Num n={i + 1} />
                     <span>
-                      <span className="block text-base font-semibold">{s.title}</span>
-                      <span className="mt-1 block text-sm text-white/70">{s.text}</span>
+                      <span className="block text-base font-medium">{s.title}</span>
+                      <span className="mt-0.5 block text-sm text-muted">{s.text}</span>
                     </span>
                   </li>
                 ))}
               </ol>
-              <Link href={SIGNUP} className="btn-main mt-6 w-full bg-m-accent sm:w-auto">
+              <Link href={SIGNUP} className="btn-primary mt-6 self-start max-sm:w-full">
                 Anmäl ditt företag
                 <ArrowRight className="size-4" strokeWidth={2.25} aria-hidden />
               </Link>
@@ -147,58 +136,37 @@ export default function StartPage() {
         </section>
 
         {/* ---------- Frågor ---------- */}
-        <section id="fragor" className="wrap grid scroll-mt-8 gap-8 py-16 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:py-24">
-          <h2 className="text-2xl font-semibold">Frågor</h2>
-          <div className="divide-y divide-m-line border-y border-m-line">
+        <section id="fragor" className="page-container grid scroll-mt-20 gap-8 py-20 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:py-28">
+          <h2 className="text-2xl font-medium">Frågor</h2>
+          <div className="divide-y divide-line border-y border-line">
             {FAQ.map((f) => (
               <details key={f.q} className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-semibold [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium [&::-webkit-details-marker]:hidden">
                   {f.q}
-                  <ChevronDown className="size-5 shrink-0 text-m-muted transition-transform group-open:rotate-180" aria-hidden />
+                  <ChevronDown className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden />
                 </summary>
-                <p className="max-w-xl pb-5 text-base text-m-muted">{f.a}</p>
+                <p className="max-w-xl pb-5 text-base text-muted">{f.a}</p>
               </details>
             ))}
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-m-line pb-[env(safe-area-inset-bottom)]">
-        <div className="wrap flex flex-col gap-6 py-10 text-sm md:flex-row md:items-center md:justify-between">
-          <div>
-            <Logo />
-            <p className="mt-2 text-m-muted">Mapsa UF är ett UF-företag från Karlskrona.</p>
-          </div>
-          <nav aria-label="Sidfot" className="flex flex-wrap gap-x-6 gap-y-2 text-m-muted">
-            {CONTACT_EMAIL ? (
-              <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-m-ink">
-                {CONTACT_EMAIL}
-              </a>
-            ) : (
-              <span>[kontaktmejl]</span>
-            )}
-            <Link href="/foretag" className="hover:text-m-ink">
-              För företag
-            </Link>
-            <Link href="/konto" className="hover:text-m-ink">
-              Logga in
-            </Link>
-            <Link href="/integritet" className="hover:text-m-ink">
-              Integritetspolicy
-            </Link>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
 
+function Num({ n }: { n: number }) {
+  return <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-medium text-white">{n}</span>;
+}
+
 function Step({ n, title, text }: { n: number; title: string; text: string }) {
   return (
-    <li className="card p-6">
-      <span className="flex size-7 items-center justify-center rounded-full bg-m-ink text-sm font-semibold text-white">{n}</span>
-      <p className="mt-5 text-base font-semibold">{title}</p>
-      <p className="mt-1 text-sm text-m-muted">{text}</p>
+    <li className="rounded-ui bg-fill p-6">
+      <Num n={n} />
+      <p className="mt-10 text-base font-medium">{title}</p>
+      <p className="mt-1 text-sm text-muted">{text}</p>
     </li>
   );
 }

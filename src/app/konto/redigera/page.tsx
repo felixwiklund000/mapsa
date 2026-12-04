@@ -31,7 +31,7 @@ async function Edit({ searchParams }: { searchParams: PageProps<"/konto/redigera
       <KontoShell current="redigera" email={email} title="Redigera profil">
         <Panel>
           <p className="px-5 py-10 text-center text-muted">
-            Du kan ändra din profil när anmälan är godkänd. <Link href="/konto" className="font-semibold text-ink underline">Se status</Link>
+            Du kan ändra din profil när anmälan är godkänd. <Link href="/konto" className="font-medium text-ink underline">Se status</Link>
           </p>
         </Panel>
       </KontoShell>
@@ -47,7 +47,7 @@ async function Edit({ searchParams }: { searchParams: PageProps<"/konto/redigera
       intro={
         <>
           Ändringarna syns direkt på kartan och på{" "}
-          <Link href={`/utovare/${company.slug}`} className="font-semibold text-ink underline underline-offset-4">
+          <Link href={`/utovare/${company.slug}`} className="font-medium text-ink underline underline-offset-4">
             din profil
           </Link>
           .
@@ -61,7 +61,7 @@ async function Edit({ searchParams }: { searchParams: PageProps<"/konto/redigera
               key={c.id}
               href={`/konto/redigera?id=${c.id}`}
               aria-current={c.id === company.id ? "page" : undefined}
-              className={`h-9 rounded-full px-4 text-sm leading-9 font-semibold ${c.id === company.id ? "bg-ink text-canvas" : "bg-canvas ring-1 ring-line"}`}
+              className={`h-9 rounded-full px-4 text-sm leading-9 font-medium ${c.id === company.id ? "bg-ink text-canvas" : "bg-canvas ring-1 ring-line"}`}
             >
               {c.name}
             </Link>

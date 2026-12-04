@@ -47,7 +47,7 @@ async function Companies() {
                 <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4">
                   <div className="min-w-0 flex-1 basis-60">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Link href={`/utovare/${c.slug}`} className="truncate font-semibold hover:underline">
+                      <Link href={`/utovare/${c.slug}`} className="truncate font-medium hover:underline">
                         {c.name}
                       </Link>
                       {visible ? <Badge tone="green">På kartan</Badge> : <Badge>Dold</Badge>}
@@ -69,7 +69,7 @@ async function Companies() {
                         id={`plan-${c.id}`}
                         name="level"
                         defaultValue={c.level}
-                        className="h-9 rounded-full border border-line bg-canvas px-3 text-sm font-medium"
+                        className="h-10 rounded-ui border border-line bg-canvas px-3 text-sm font-medium"
                       >
                         {PLANS.map((p) => (
                           <option key={p.level} value={p.level}>

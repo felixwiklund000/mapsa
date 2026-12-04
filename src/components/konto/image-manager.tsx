@@ -42,9 +42,9 @@ export function ImageManager({
   }
 
   return (
-    <section className="rounded-2xl border border-line bg-canvas p-5">
+    <section className="rounded-ui border border-line bg-canvas p-5">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-semibold">Bilder</h2>
+        <h2 className="font-medium">Bilder</h2>
         <span className="text-sm text-muted">
           {images.length} av {max}
         </span>
@@ -52,15 +52,15 @@ export function ImageManager({
       <p className="mt-0.5 text-sm text-muted">Den första är huvudbild – den syns i listan och på kartkortet.</p>
 
       {images.length === 0 ? (
-        <div className="mt-4 overflow-hidden rounded-xl">
+        <div className="mt-4 overflow-hidden rounded-ui">
           <Photo alt={name} category={category} className="aspect-[4/3] w-full" />
         </div>
       ) : (
         <ul className="mt-4 grid grid-cols-2 gap-2">
           {images.map((img, i) => (
-            <li key={img.id} className="group relative overflow-hidden rounded-xl">
+            <li key={img.id} className="group relative overflow-hidden rounded-ui">
               <Photo src={img.path} alt={`${name}, bild ${i + 1}`} category={category} className="aspect-square w-full" />
-              {i === 0 && <span className="absolute top-2 left-2 rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-canvas">Huvudbild</span>}
+              {i === 0 && <span className="absolute top-2 left-2 rounded-full bg-ink px-2 py-0.5 text-sm font-medium text-canvas">Huvudbild</span>}
               <div className="absolute inset-x-0 bottom-0 flex justify-end gap-1 bg-gradient-to-t from-black/50 to-transparent p-1.5">
                 {i > 0 && (
                   <form action={setMainImage}>
@@ -72,7 +72,7 @@ export function ImageManager({
                 )}
                 <form action={removeImage} onSubmit={(ev) => !confirm("Ta bort bilden?") && ev.preventDefault()}>
                   <input type="hidden" name="bild_id" value={img.id} />
-                  <button type="submit" aria-label="Ta bort bilden" className="flex size-9 items-center justify-center rounded-full bg-canvas/90 text-[#b3261e]">
+                  <button type="submit" aria-label="Ta bort bilden" className="flex size-9 items-center justify-center rounded-full bg-canvas/90 text-danger">
                     <Trash2 className="size-4" aria-hidden />
                   </button>
                 </form>
@@ -83,10 +83,10 @@ export function ImageManager({
       )}
 
       {full ? (
-        <p className="mt-4 rounded-xl bg-fill px-4 py-3 text-sm">
+        <p className="mt-4 rounded-ui bg-fill px-4 py-3 text-sm">
           {planName} har plats för {max} {max === 1 ? "bild" : "bilder"}.{" "}
           {max < 6 && (
-            <Link href="/konto/prenumeration" className="font-semibold underline underline-offset-4">
+            <Link href="/konto/prenumeration" className="font-medium underline underline-offset-4">
               Fler bilder ingår i Bas
             </Link>
           )}
@@ -96,7 +96,7 @@ export function ImageManager({
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" id="bild" onChange={(ev) => onPick(ev.target.files?.[0])} />
           <label
             htmlFor="bild"
-            className="mt-4 flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink text-sm font-semibold text-canvas aria-disabled:opacity-60"
+            className="btn-primary btn-sm mt-4 w-full cursor-pointer aria-disabled:opacity-60"
             aria-disabled={uploading || busy}
           >
             <ImagePlus className="size-4" aria-hidden /> {uploading || busy ? "Laddar upp…" : "Lägg till bild"}
@@ -104,7 +104,7 @@ export function ImageManager({
         </>
       )}
       {state?.error && (
-        <p className="mt-2 text-sm text-[#b3261e]" role="alert">
+        <p className="mt-2 text-sm text-danger" role="alert">
           {state.error}
         </p>
       )}

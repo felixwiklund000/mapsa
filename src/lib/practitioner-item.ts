@@ -22,6 +22,13 @@ export function toShellItem(p: Practitioner): ShellItem {
     categoryName,
     area: p.area,
     priceText: price === null ? null : `fr. ${formatPrice(price)}`,
+    // Vad de erbjuder: de tre billigaste tjänsterna.
+    offer:
+      [...p.services]
+        .sort((a, b) => a.priceSek - b.priceSek)
+        .slice(0, 3)
+        .map((s) => s.name)
+        .join(" · ") || null,
     booking: isValidBookingUrl(p.bookingUrl) ? { href: p.bookingUrl, external: isExternalUrl(p.bookingUrl) } : null,
     featured: getPlan(p.level).featured,
   };

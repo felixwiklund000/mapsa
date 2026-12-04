@@ -36,7 +36,7 @@ async function Overview() {
           title="Att granska"
           description="Nya anmälningar från /foretag"
           action={
-            <Link href="/admin/anmalningar" className="flex items-center gap-1 text-sm font-semibold hover:underline">
+            <Link href="/admin/anmalningar" className="flex items-center gap-1 text-sm font-medium hover:underline">
               Alla <ArrowRight className="size-4" aria-hidden />
             </Link>
           }
@@ -48,7 +48,7 @@ async function Overview() {
               {pending.map((a) => (
                 <li key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{a.foretagsnamn}</p>
+                    <p className="truncate font-medium">{a.foretagsnamn}</p>
                     <p className="truncate text-sm text-muted">
                       {getCategory(a.kategori)?.name} · {a.adress} · fr. {a.pris} kr
                     </p>

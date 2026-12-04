@@ -1,16 +1,11 @@
 "use client";
 
-// Meny i Airbnb-stil: en rund "pill"-knapp (☰ + Mapsa-nål) som öppnar en
-// rullgardin för att hoppa mellan kartan och företagssidan.
-// Stängs vid klick utanför, Esc, eller när man väljer något.
-//
-// variant="pill"  – i sidhuvuden (desktop, profilsidor, företagssidan)
-// variant="round" – rund 60 px knapp bredvid sökfältet på mobilen
-// variant="square" – fyrkantig 48 px knapp (startsidan)
+// Menyknapp (☰) som öppnar en rullgardin för att hoppa mellan kartan och
+// företagssidan. Stängs vid klick utanför, Esc, eller när man väljer något.
+// variant="round" – med skugga, ovanpå kartan på mobilen.
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { MapsaMark } from "./brand";
 import { CircleHelp, Map, Menu, Store, X, type LucideIcon } from "lucide-react";
 
 type Item = { href: string; label: string; hint?: string; icon: LucideIcon; match?: string };
@@ -18,7 +13,7 @@ type Item = { href: string; label: string; hint?: string; icon: LucideIcon; matc
 // Privatpersoner först – det är de som använder Mapsa mest.
 const MAIN: Item[] = [
   { href: "/karta", label: "Kartan", hint: "Hitta och jämför utövare", icon: Map, match: "/karta" },
-  { href: "/foretag", label: "För företag", hint: "Lägg upp ditt företag", icon: Store, match: "/foretag" },
+  { href: "/foretag", label: "För företag", hint: "Anmäl ditt företag", icon: Store, match: "/foretag" },
 ];
 const QUICK = [
   { href: "/karta?kategori=frisor", label: "Frisör" },
@@ -28,17 +23,17 @@ const QUICK = [
   { href: "/karta?kategori=skonhet", label: "Skönhet" },
 ];
 const BUSINESS: Item[] = [
-  { href: "/foretag#anmal", label: "Lägg upp ditt företag", hint: "Gratis att komma igång", icon: Store },
+  { href: "/foretag#anmal", label: "Anmäl ditt företag", hint: "Gratis att komma igång", icon: Store },
   { href: "/foretag#fragor", label: "Vanliga frågor", icon: CircleHelp },
 ];
 
 // current: vilken sida man är på ("/", "/karta" eller "/foretag") – markeras i menyn.
 export function SiteMenu({
-  variant = "pill",
+  variant = "plain",
   current,
   className = "",
 }: {
-  variant?: "pill" | "round" | "square";
+  variant?: "plain" | "round";
   current?: "/" | "/karta" | "/foretag";
   className?: string;
 }) {
@@ -88,33 +83,22 @@ export function SiteMenu({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className={
-          variant === "square"
-            ? "flex size-12 items-center justify-center border border-black/10 bg-white transition-colors hover:bg-[#ecebe6]"
-            : variant === "round"
-            ? "pressable flex size-15 items-center justify-center rounded-full border border-line bg-canvas shadow-float"
-            : `pressable flex h-11 items-center gap-2.5 rounded-full border border-line bg-canvas py-1 pr-1.5 pl-3.5 transition-shadow hover:shadow-[0_2px_8px_rgb(0_0_0/0.12)] ${
-                open ? "shadow-[0_2px_8px_rgb(0_0_0/0.12)]" : ""
-              }`
-        }
+        className={`pressable flex size-11 items-center justify-center rounded-ui border border-line bg-canvas hover:bg-fill ${
+          variant === "round" ? "shadow-float" : ""
+        }`}
       >
         {open ? <X className="size-5" strokeWidth={2.25} aria-hidden /> : <Menu className="size-5" strokeWidth={2.25} aria-hidden />}
-        {variant === "pill" && (
-          <span className="flex size-8 items-center justify-center rounded-full bg-ink" aria-hidden>
-            <MapsaMark className="w-[18px] text-canvas" />
-          </span>
-        )}
       </button>
 
       {open && (
         <div
           id={panelId}
           onKeyDown={onPanelKey}
-          className="site-menu-panel absolute top-[calc(100%+8px)] right-0 z-50 w-[290px] overflow-hidden rounded-2xl border border-line bg-canvas p-2 text-ink shadow-[0_8px_28px_rgb(0_0_0/0.16)]"
+          className="site-menu-panel absolute top-[calc(100%+8px)] right-0 z-50 w-[290px] overflow-hidden rounded-ui border border-line bg-canvas p-2 text-ink shadow-float"
         >
           <nav aria-label="Meny">
             {/* För dig som letar */}
-            <p className="px-3 pt-2 pb-1 text-xs font-semibold text-muted">Hitta</p>
+            <p className="px-3 pt-2 pb-1 text-sm font-medium text-muted">Hitta</p>
             <ItemLink item={MAIN[0]} current={current} onClick={close} />
             <ul className="flex flex-wrap gap-1.5 px-3 pt-1 pb-2">
               {QUICK.map((q) => (
@@ -133,19 +117,19 @@ export function SiteMenu({
 
             {/* För företag – längre ner, tydligt avskilt */}
             <div className="mx-3 my-2 h-px bg-line" />
-            <p className="px-3 pt-1 pb-1 text-xs font-semibold text-muted">För företag</p>
+            <p className="px-3 pt-1 pb-1 text-sm font-medium text-muted">För företag</p>
             <ItemLink item={{ ...BUSINESS[0], match: "/foretag" }} current={current} onClick={close} />
             <Link
               href={BUSINESS[1].href}
               data-menu-item
               onClick={close}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-base outline-none hover:bg-fill focus-visible:bg-fill"
+              className="flex items-center gap-3 rounded-ui px-3 py-2.5 text-base outline-none hover:bg-fill focus-visible:bg-fill"
             >
               <CircleHelp className="size-5 text-muted" strokeWidth={2} aria-hidden />
               {BUSINESS[1].label}
             </Link>
           </nav>
-          <p className="mt-1 border-t border-line px-3 pt-3 pb-1.5 text-xs text-muted">Mapsa UF · Blekinge</p>
+          <p className="mt-1 border-t border-line px-3 pt-3 pb-1.5 text-sm text-muted">Mapsa UF · Karlskrona</p>
         </div>
       )}
     </div>
@@ -161,13 +145,13 @@ function ItemLink({ item, current, onClick }: { item: Item; current?: string; on
       data-menu-item
       onClick={onClick}
       aria-current={isCurrent ? "page" : undefined}
-      className="flex items-center gap-3 rounded-xl px-3 py-2.5 outline-none hover:bg-fill focus-visible:bg-fill"
+      className="flex items-center gap-3 rounded-ui px-3 py-2.5 outline-none hover:bg-fill focus-visible:bg-fill"
     >
-      <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${isCurrent ? "bg-ink text-canvas" : "bg-fill text-ink"}`}>
+      <span className={`flex size-10 shrink-0 items-center justify-center rounded-ui ${isCurrent ? "bg-ink text-canvas" : "bg-fill text-ink"}`}>
         <Icon className="size-5" strokeWidth={2} aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-base font-semibold">{item.label}</span>
+        <span className="block text-base font-medium">{item.label}</span>
         {item.hint && <span className="block text-sm text-muted">{item.hint}</span>}
       </span>
       {isCurrent && <span className="size-2 rounded-full bg-ink" aria-hidden />}

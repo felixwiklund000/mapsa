@@ -27,8 +27,8 @@ type Company = {
 };
 
 const input =
-  "h-12 w-full rounded-xl border border-line bg-canvas px-4 text-base outline-none focus:border-ink aria-[invalid=true]:border-[#b3261e]";
-const labelCls = "mb-1.5 block text-sm font-semibold";
+  "h-12 w-full rounded-ui border border-line bg-canvas px-4 text-base outline-none focus:border-ink aria-[invalid=true]:border-danger";
+const labelCls = "mb-1.5 block text-sm font-medium";
 
 export function EditForm({
   company,
@@ -93,7 +93,7 @@ export function EditForm({
       </Section>
 
       <Section title="Tjänster och priser" description="Det lägsta priset visas på din prislapp på kartan.">
-        {e.services && <p className="text-sm text-[#b3261e]">{e.services}</p>}
+        {e.services && <p className="text-sm text-danger">{e.services}</p>}
         <ul className="space-y-3">
           {services.map((s, i) => (
             <li key={i}>
@@ -132,12 +132,12 @@ export function EditForm({
                   type="button"
                   onClick={() => setServices(services.length > 1 ? services.filter((_, j) => j !== i) : [{ name: "", price: "", duration: "" }])}
                   aria-label={`Ta bort tjänst ${i + 1}`}
-                  className="flex size-12 items-center justify-center rounded-xl text-muted hover:bg-fill hover:text-ink max-sm:col-start-3 max-sm:row-start-1 max-sm:size-10 max-sm:self-center"
+                  className="flex size-12 items-center justify-center rounded-ui text-muted hover:bg-fill hover:text-ink max-sm:col-start-3 max-sm:row-start-1 max-sm:size-10 max-sm:self-center"
                 >
                   <Trash2 className="size-4" aria-hidden />
                 </button>
               </div>
-              {e[`service_${i}`] && <p className="mt-1 text-sm text-[#b3261e]">{e[`service_${i}`]}</p>}
+              {e[`service_${i}`] && <p className="mt-1 text-sm text-danger">{e[`service_${i}`]}</p>}
             </li>
           ))}
         </ul>
@@ -145,7 +145,7 @@ export function EditForm({
           <button
             type="button"
             onClick={() => setServices([...services, { name: "", price: "", duration: "" }])}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-fill px-4 text-sm font-semibold hover:bg-line"
+            className="btn-secondary btn-sm"
           >
             <Plus className="size-4" aria-hidden /> Lägg till tjänst
           </button>
@@ -169,17 +169,17 @@ export function EditForm({
         )}
       </Section>
 
-      <div className="sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-[#f6f4ef]/95 px-4 py-4 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:bg-canvas sm:px-5">
+      <div className="sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-fill/95 px-4 py-4 backdrop-blur sm:mx-0 sm:rounded-ui sm:border sm:bg-canvas sm:px-5">
         <button type="submit" disabled={pending} className="btn-primary h-12 px-8 disabled:opacity-60 max-sm:flex-1">
           {pending ? "Sparar…" : "Spara ändringar"}
         </button>
         {state?.ok && !pending && (
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-[#3f6b2a]" role="status">
+          <p className="flex items-center gap-1.5 text-sm font-medium text-success" role="status">
             <Check className="size-4" aria-hidden /> Sparat – syns direkt på Mapsa.
           </p>
         )}
         {state?.errors && !pending && (
-          <p className="text-sm font-semibold text-[#b3261e]" role="alert">
+          <p className="text-sm font-medium text-danger" role="alert">
             {e.form ?? "Kontrollera fälten som är markerade."}
           </p>
         )}
@@ -190,8 +190,8 @@ export function EditForm({
 
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-canvas p-5">
-      <h2 className="font-semibold">{title}</h2>
+    <section className="rounded-ui border border-line bg-canvas p-5">
+      <h2 className="font-medium">{title}</h2>
       {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
       <div className="mt-4 space-y-4">{children}</div>
     </section>
@@ -203,18 +203,18 @@ function Field({ label, hint, error, children }: { label: string; hint?: string;
     <label className="block">
       <span className={labelCls}>{label}</span>
       {children}
-      {error ? <span className="mt-1 block text-sm text-[#b3261e]">{error}</span> : hint && <span className="mt-1 block text-sm text-muted">{hint}</span>}
+      {error ? <span className="mt-1 block text-sm text-danger">{error}</span> : hint && <span className="mt-1 block text-sm text-muted">{hint}</span>}
     </label>
   );
 }
 
 function Locked({ title, plan }: { title: string; plan: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl bg-fill px-4 py-3">
+    <div className="flex items-center justify-between gap-3 rounded-ui bg-fill px-4 py-3">
       <span className="flex items-center gap-2 text-sm font-medium">
         <Lock className="size-4 text-muted" aria-hidden /> {title}
       </span>
-      <Link href="/konto/prenumeration" className="shrink-0 text-sm font-semibold underline underline-offset-4">
+      <Link href="/konto/prenumeration" className="shrink-0 text-sm font-medium underline underline-offset-4">
         Ingår i {plan}
       </Link>
     </div>
@@ -264,11 +264,11 @@ function AddressInput({ initial, error }: { initial: { address: string; lat: num
         className={`${input} pr-11`}
         aria-invalid={Boolean(error)}
       />
-      {coords && <MapPin className="absolute top-[46px] right-4 size-5 text-flame" aria-label="Placerad på kartan" />}
+      {coords && <MapPin className="absolute top-[46px] right-4 size-5 text-accent" aria-label="Placerad på kartan" />}
       <input type="hidden" name="lat" value={coords?.lat ?? ""} />
       <input type="hidden" name="lng" value={coords?.lng ?? ""} />
       {results.length > 0 && (
-        <ul role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-xl border border-line bg-canvas py-1 shadow-float">
+        <ul role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-ui border border-line bg-canvas py-1 shadow-float">
           {results.map((r) => (
             <li
               key={r.label}
@@ -289,7 +289,7 @@ function AddressInput({ initial, error }: { initial: { address: string; lat: num
         </ul>
       )}
       {error ? (
-        <p className="mt-1 text-sm text-[#b3261e]">{error}</p>
+        <p className="mt-1 text-sm text-danger">{error}</p>
       ) : (
         !coords && <p className="mt-1 text-sm text-muted">Välj adressen i listan så hamnar du rätt på kartan.</p>
       )}

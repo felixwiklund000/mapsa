@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function KontoLayout({ children }: LayoutProps<"/konto">) {
-  return <div className="min-h-dvh bg-[#f6f4ef] text-ink">{children}</div>;
+  return <div className="min-h-dvh bg-canvas text-ink">{children}</div>;
 }

@@ -1,63 +1,82 @@
 /*
- * MAPSA DESIGNSYSTEM – se docs/design-spec.md
- * Bara värdena härifrån får användas. Tailwinds egna färger, textstorlekar
- * och skuggor är nollställda så att inga andra värden kan smyga in.
+ * MAPSA – EN DESIGN FÖR HELA SAJTEN (se docs/design-spec.md)
+ *
+ * Allt hämtas härifrån. Tailwinds egna färger, textstorlekar, radier och
+ * skuggor är nollställda så att inga andra värden kan smyga in.
+ *
+ *   Färger:  en huvudfärg (ink) och en accent (orange). Resten är vitt/grått.
+ *   Typsnitt: Inter, inget annat.
+ *   Text:    fyra storlekar – hero (40–72), 2xl (24–36), base (16), sm (14).
+ *   Radie:   ui (14 px) för knappar, fält och kort; panel (28 px) för stora
+ *            grå ytor. rounded-full bara för runda saker (prislappar, ikoner).
+ *   Knappar: btn-primary (svart) och btn-secondary (vit med kant).
+ *   Kort:    card (vit, tunn kant).
  */
 
 /* ---------- Färger ---------- */
 :root {
-  --canvas: #ffffff;
-  --ink: #000000;
-  --fill: #f3f3f3;
-  --line: #e8e8e8;
-  --muted: #6b6b6b;
+  --canvas: #ffffff; /* bakgrund */
+  --fill: #f4f4f5; /* grå ytor och paneler */
+  --line: #e6e6e9; /* linjer och kanter */
+  --muted: #6b6b70; /* dämpad text */
+  --ink: #111111; /* huvudfärg: text och primärknapp */
+  --accent: #ff5a1f; /* accent: prislappar och markeringar */
+  --radius: 14px;
+  --radius-panel: 28px;
   color-scheme: light;
 }
-
-/* Mörkt läge är avstängt tills vidare: appen är alltid ljus (vitt är huvudidentiteten). */
 
 /* ---------- Nollställ Tailwinds standardskalor ---------- */
 @theme {
   --color-*: initial;
   --text-*: initial;
   --shadow-*: initial;
+  --radius-*: initial;
 }
 
 /* ---------- Tokens ---------- */
 @theme inline {
   --color-canvas: var(--canvas);
-  --color-ink: var(--ink);
   --color-fill: var(--fill);
   --color-line: var(--line);
   --color-muted: var(--muted);
+  --color-ink: var(--ink);
+  --color-accent: var(--accent);
+  --color-white: #ffffff;
+  --color-black: #000000;
+  /* Statusfärger – bara för meddelanden och statusmärken */
+  --color-accent-soft: #fff1ea;
+  --color-accent-ink: #b4380a;
+  --color-success: #2f6b2a;
+  --color-success-soft: #e8f1e3;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fbe9e7;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  /* 32 / 24 / 18 / 16 / 14 / 12 – inga andra */
-  --text-xs: 12px;
-  --text-xs--line-height: 1.5;
+  --radius-ui: var(--radius);
+  --radius-panel: var(--radius-panel);
+
   --text-sm: 14px;
   --text-sm--line-height: 1.5;
   --text-base: 16px;
-  --text-base--line-height: 1.5;
-  --text-lg: 18px;
-  --text-lg--line-height: 1.2;
-  --text-2xl: 24px;
+  --text-base--line-height: 1.55;
+  --text-2xl: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
   --text-2xl--line-height: 1.2;
-  --text-2xl--letter-spacing: -0.01em;
-  --text-4xl: 32px;
-  --text-4xl--line-height: 1.2;
-  --text-4xl--letter-spacing: -0.01em;
+  --text-2xl--letter-spacing: -0.02em;
+  --text-hero: clamp(2.5rem, 1.5rem + 3.6vw, 4.5rem);
+  --text-hero--line-height: 1.04;
+  --text-hero--letter-spacing: -0.045em;
 
-  /* En enda mjuk skugga – bara flytande sökfält och bottenark */
-  --shadow-float: 0 4px 16px rgb(0 0 0 / 0.12);
-  --shadow-sheet: 0 -4px 16px rgb(0 0 0 / 0.12);
+  /* En mjuk skugga för det som svävar (sökfält, kort på kartan, bottenark) */
+  --shadow-float: 0 8px 24px -8px rgb(0 0 0 / 0.16), 0 0 0 1px rgb(0 0 0 / 0.04);
+  --shadow-sheet: 0 -4px 16px rgb(0 0 0 / 0.1);
 }
 
-/* ---------- Rörelse: 200 ms ease-out, tryck = scale(0.98) ---------- */
+/* ---------- Rörelse: 150 ms, tryck = scale(0.98) ---------- */
 @utility pressable {
-  transition-property: transform, background-color, color, opacity;
-  transition-duration: 200ms;
+  transition-property: transform, background-color, color, opacity, box-shadow;
+  transition-duration: 150ms;
   transition-timing-function: ease-out;
   &:active {
     transform: scale(0.98);
@@ -65,65 +84,115 @@
 }
 
 /* ---------- Knappar ---------- */
-/* Primär: svart, 56 px, 8 px radie, 18/600 */
 @utility btn-primary {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 56px;
-  padding: 0 16px;
-  border-radius: 8px;
+  height: 52px;
+  padding: 0 22px;
+  border-radius: var(--radius);
   background: var(--ink);
-  color: var(--canvas);
-  font-size: 18px;
-  line-height: 1.2;
-  font-weight: 600;
-  transition-property: transform, opacity;
-  transition-duration: 200ms;
-  transition-timing-function: ease-out;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: transform 150ms ease-out, opacity 150ms ease-out;
   &:hover {
-    opacity: 0.85;
+    opacity: 0.86;
   }
   &:active {
     transform: scale(0.98);
   }
+  &:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
 }
-/* Sekundär: ljusgrå, 44 px, 16/600 */
 @utility btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 44px;
-  padding: 0 16px;
-  border-radius: 8px;
-  background: var(--fill);
+  gap: 8px;
+  height: 52px;
+  padding: 0 22px;
+  border-radius: var(--radius);
+  background: var(--canvas);
   color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
   font-size: 16px;
-  line-height: 1.2;
-  font-weight: 600;
-  transition-property: transform, background-color;
-  transition-duration: 200ms;
-  transition-timing-function: ease-out;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
   &:hover {
-    background: var(--line);
+    box-shadow: inset 0 0 0 1px var(--ink);
   }
   &:active {
     transform: scale(0.98);
   }
+  &:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}
+/* Mindre variant (sidhuvud, tabeller): lägg till btn-sm */
+@utility btn-sm {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+/* ---------- Kort, etikett och fält ---------- */
+@utility card {
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+/* Liten etikett ovanför rubriker ("MAPSA UF") */
+@utility eyebrow {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@utility field {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  font-size: 16px;
+  color: var(--ink);
+  transition: border-color 150ms ease-out;
+  &::placeholder {
+    color: var(--muted);
+  }
+  &:focus {
+    outline: none;
+    border-color: var(--ink);
+  }
 }
 
 /* ---------- Layout ---------- */
-/* Sidmarginal 16 px på mobil, 32 px på större skärmar */
 @utility page-container {
   width: 100%;
   max-width: 1200px;
   margin-inline: auto;
-  padding-left: max(16px, env(safe-area-inset-left));
-  padding-right: max(16px, env(safe-area-inset-right));
-  @media (min-width: 640px) {
-    padding-left: max(32px, env(safe-area-inset-left));
-    padding-right: max(32px, env(safe-area-inset-right));
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
+  @media (min-width: 768px) {
+    padding-left: max(40px, env(safe-area-inset-left));
+    padding-right: max(40px, env(safe-area-inset-right));
   }
 }
 
@@ -145,7 +214,7 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.55;
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -176,7 +245,7 @@ body {
 }
 .maplibregl-ctrl-group.maplibregl-ctrl-group {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   box-shadow: none;
   overflow: hidden;
 }
@@ -208,9 +277,9 @@ body {
   height: 26px;
   padding: 0 9px;
   border-radius: 9999px;
-  background: #ff5a1f;
+  background: var(--accent);
   color: #ffffff;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1;
   font-weight: 600;
   white-space: nowrap;
@@ -228,7 +297,7 @@ body {
 .mapsa-marker.is-hover .mapsa-pin,
 .mapsa-marker.is-active .mapsa-pin,
 .mapsa-pin.is-active {
-  background: #141312;
+  background: var(--ink);
   transform: scale(1.12);
 }
 .mapsa-marker.is-active {
@@ -246,11 +315,11 @@ body {
   height: 32px;
   padding: 0 8px;
   background: #ffffff;
-  color: #141312;
+  color: var(--ink);
   font-size: 14px;
   font-weight: 700;
   box-shadow:
-    0 0 0 2px #ff5a1f,
+    0 0 0 2px var(--accent),
     0 1px 4px rgb(0 0 0 / 0.18);
 }
 .mapsa-marker.is-cluster:hover .mapsa-pin {
@@ -283,33 +352,7 @@ body {
   animation: tap-guard 600ms step-end;
 }
 
-/* ---------- Landningssidan (/foretag) ---------- */
-/* Egen palett och typsnitt – används bara på landningssidan. */
-@theme inline {
-  --color-sand: #ede6d9; /* sidans bakgrund */
-  --color-sand-deep: #e2d9c8; /* kort, linjer */
-  --color-sand-light: #f6f1e8; /* ljusa kort */
-  --color-panel: #141312; /* mörka paneler */
-  --color-flame: #ff5a1f; /* accent */
-  --color-stone: #6f695e; /* dämpad text på sand */
-  --color-white: #ffffff;
-  --color-black: #000000;
-
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-
-  --text-display: clamp(3rem, 1.6rem + 5.6vw, 6.25rem);
-  --text-display--line-height: 0.95;
-  --text-display--letter-spacing: -0.025em;
-  --text-headline: clamp(2.5rem, 1.6rem + 3vw, 4.25rem);
-  --text-headline--line-height: 1;
-  --text-headline--letter-spacing: -0.02em;
-  --text-stat: clamp(3rem, 2rem + 3vw, 4.75rem);
-  --text-stat--line-height: 1;
-  --text-stat--letter-spacing: -0.04em;
-}
-
-/* Prislapp ovanför nålarna i 3D-illustrationen på /foretag (inte kartan). */
+/* Prislapp ovanför nålarna i 3D-staden (startsidan). */
 .landing-pill {
   position: absolute;
   left: 0;
@@ -318,79 +361,20 @@ body {
   align-items: center;
   height: 32px;
   padding: 0 12px;
-  border-radius: 999px;
+  border-radius: 9999px;
   background: #ffffff;
-  color: #000000;
+  color: var(--ink);
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 0.14), 0 0 0 1px rgb(0 0 0 / 0.04);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.12), 0 0 0 1px rgb(0 0 0 / 0.04);
   pointer-events: none;
   will-change: transform;
   transition: background-color 250ms ease-out, color 250ms ease-out;
 }
 .landing-pill[data-active="true"] {
-  background: var(--pill-active, #000000);
+  background: var(--pill-active, var(--ink));
   color: #ffffff;
-}
-
-/* Mjuk uppdykning (hero) och när sektioner kommer in i bild. */
-@keyframes landing-rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-}
-.landing-rise {
-  animation: landing-rise 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-@supports (animation-timeline: view()) {
-  .landing-reveal {
-    animation: landing-rise linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 35%;
-  }
-}
-
-/* Linjer där data "flyter": streckad orange del som löper längs linjen. */
-@keyframes landing-flow {
-  to {
-    stroke-dashoffset: -240;
-  }
-}
-.landing-flow {
-  stroke-dasharray: 36 204;
-  animation: landing-flow 2.6s linear infinite;
-}
-/* Prick som åker mellan rutorna i flödesdiagrammet. */
-@keyframes landing-travel {
-  0% {
-    left: 0%;
-    opacity: 0;
-  }
-  10%,
-  90% {
-    opacity: 1;
-  }
-  100% {
-    left: 100%;
-    opacity: 0;
-  }
-}
-.landing-travel {
-  animation: landing-travel 2.4s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .landing-rise,
-  .landing-reveal,
-  .landing-flow,
-  .landing-travel {
-    animation: none;
-  }
-  .landing-motion {
-    display: none;
-  }
 }
 
 /* ---------- Menyn (site-menu.tsx) ---------- */
@@ -404,13 +388,8 @@ body {
   transform-origin: top right;
   animation: site-menu-in 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-@media (prefers-reduced-motion: reduce) {
-  .site-menu-panel {
-    animation: none;
-  }
-}
 
-/* ---------- /foretag, akt 2 ---------- */
+/* Blinkande markör i sökfältet (visningsläge). */
 @keyframes scene-caret {
   50% {
     opacity: 0;
@@ -419,149 +398,9 @@ body {
 .scene-caret {
   animation: scene-caret 1s steps(1) infinite;
 }
-@keyframes scene-pulse {
-  0% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  100% {
-    transform: scale(1.18, 1.5);
-    opacity: 0;
-  }
-}
-.scene-pulse {
-  animation: scene-pulse 1.6s ease-out infinite;
-}
 @media (prefers-reduced-motion: reduce) {
-  .scene-caret,
-  .scene-pulse {
+  .site-menu-panel,
+  .scene-caret {
     animation: none;
-  }
-  .scene-pulse {
-    display: none;
-  }
-}
-
-/* ---------- Startsidan: mjuk inglidning (start/reveal.tsx) ---------- */
-.reveal {
-  transition:
-    opacity 700ms ease-out,
-    transform 800ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.reveal[data-reveal="hidden"] {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .reveal {
-    transition: none;
-  }
-}
-
-/* Bubblorna på startsidans karta svävar långsamt. */
-@keyframes chip-float {
-  50% {
-    translate: 0 -6px;
-  }
-}
-.chip-float {
-  animation: chip-float 6s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .chip-float {
-    animation: none;
-  }
-}
-
-/* ==========================================================================
-   MAPSA v2 – en design för hela sajten
-   En huvudfärg (ink), en accent (orange), ett typsnitt (Inter),
-   fyra textstorlekar (hero / 2xl / base / sm), en radie, samma knappar och kort.
-   ========================================================================== */
-:root {
-  --m-bg: #f6f3ee; /* bakgrund */
-  --m-surface: #ffffff; /* kort */
-  --m-ink: #16140f; /* huvudfärg: text, primärknapp */
-  --m-accent: #ff5a1f; /* accent: prislappar och markeringar */
-  --m-muted: #6b665c; /* dämpad text */
-  --m-line: #e6e0d4; /* linjer och kantlinjer */
-  --m-radius: 14px; /* samma radie överallt */
-}
-
-@theme inline {
-  --color-m-bg: var(--m-bg);
-  --color-m-surface: var(--m-surface);
-  --color-m-ink: var(--m-ink);
-  --color-m-accent: var(--m-accent);
-  --color-m-muted: var(--m-muted);
-  --color-m-line: var(--m-line);
-  --radius-ui: var(--m-radius);
-
-  /* Rubrik på startsidan. Övriga storlekar: 2xl (24), base (16), sm (14). */
-  --text-hero: clamp(2.5rem, 1.6rem + 3.4vw, 4.25rem);
-  --text-hero--line-height: 1.02;
-  --text-hero--letter-spacing: -0.035em;
-}
-
-@utility btn-main {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 52px;
-  padding: 0 22px;
-  border-radius: var(--m-radius);
-  background: var(--m-ink);
-  color: #ffffff;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  transition: transform 150ms ease-out, opacity 150ms ease-out;
-  &:hover {
-    opacity: 0.88;
-  }
-  &:active {
-    transform: scale(0.98);
-  }
-}
-@utility btn-alt {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 52px;
-  padding: 0 22px;
-  border-radius: var(--m-radius);
-  background: var(--m-surface);
-  color: var(--m-ink);
-  box-shadow: inset 0 0 0 1px var(--m-line);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  transition: transform 150ms ease-out, box-shadow 150ms ease-out;
-  &:hover {
-    box-shadow: inset 0 0 0 1px var(--m-ink);
-  }
-  &:active {
-    transform: scale(0.98);
-  }
-}
-@utility card {
-  background: var(--m-surface);
-  border: 1px solid var(--m-line);
-  border-radius: var(--m-radius);
-}
-@utility wrap {
-  width: 100%;
-  max-width: 1120px;
-  margin-inline: auto;
-  padding-left: max(20px, env(safe-area-inset-left));
-  padding-right: max(20px, env(safe-area-inset-right));
-  @media (min-width: 768px) {
-    padding-left: max(40px, env(safe-area-inset-left));
-    padding-right: max(40px, env(safe-area-inset-right));
   }
 }

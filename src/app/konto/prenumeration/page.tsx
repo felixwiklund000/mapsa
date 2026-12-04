@@ -52,7 +52,7 @@ async function Subscription({ searchParams }: { searchParams: PageProps<"/konto/
           <div className="flex flex-wrap items-center justify-between gap-3 p-5">
             <div>
               <p className="text-sm text-muted">Din plan</p>
-              <p className="mt-1 text-2xl font-bold">
+              <p className="mt-1 text-2xl font-medium">
                 {current.name} <span className="text-base font-medium text-muted">· {priceLabel(current)}</span>
               </p>
               <p className="mt-1 text-sm text-muted">{current.pitch}</p>
@@ -62,7 +62,7 @@ async function Subscription({ searchParams }: { searchParams: PageProps<"/konto/
         </Panel>
       </div>
 
-      <p className="mt-4 flex items-start gap-2 rounded-2xl bg-[#fff1ea] px-4 py-3 text-sm text-[#7c2d12]">
+      <p className="mt-4 flex items-start gap-2 rounded-ui bg-accent-soft px-4 py-3 text-sm text-accent-ink">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
         Byte av plan och betalning öppnar snart. Vill du uppgradera redan nu? Svara på något av våra mejl så hjälper vi dig.
       </p>
@@ -75,14 +75,14 @@ async function Subscription({ searchParams }: { searchParams: PageProps<"/konto/
           return (
             <div
               key={p.level}
-              className={`flex flex-col rounded-2xl border bg-canvas p-5 ${isCurrent ? "border-ink ring-1 ring-ink" : "border-line"}`}
+              className={`flex flex-col rounded-ui border bg-canvas p-5 ${isCurrent ? "border-ink ring-1 ring-ink" : "border-line"}`}
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="font-semibold">{p.name}</p>
+                <p className="font-medium">{p.name}</p>
                 {isCurrent && <Badge tone="dark">Din plan</Badge>}
                 {p.level === "mellan" && !isCurrent && <Badge tone="flame">Populärast</Badge>}
               </div>
-              <p className="mt-3 text-2xl font-bold tracking-tight">
+              <p className="mt-3 text-2xl font-medium tracking-tight">
                 {p.priceSek} kr<span className="text-sm font-medium text-muted">{p.priceSek ? "/mån" : ""}</span>
               </p>
               <p className="mt-2 text-sm text-muted">{p.pitch}</p>
@@ -95,15 +95,15 @@ async function Subscription({ searchParams }: { searchParams: PageProps<"/konto/
                 ))}
               </ul>
               {better && (
-                <div className="mt-4 rounded-xl bg-fill px-3 py-2.5 text-xs">
-                  <p className="font-semibold">Det här får du extra:</p>
+                <div className="mt-4 rounded-ui bg-fill px-3 py-2.5 text-sm">
+                  <p className="font-medium">Det här får du extra:</p>
                   <p className="mt-0.5 text-muted">{extras(current, p).join(" · ")}</p>
                 </div>
               )}
               <button
                 type="button"
                 disabled
-                className="mt-4 h-10 rounded-full bg-fill text-sm font-semibold text-muted"
+                className="btn-secondary btn-sm mt-4 w-full"
                 title="Kommer snart"
               >
                 {isCurrent ? "Nuvarande plan" : "Kommer snart"}
@@ -121,7 +121,7 @@ async function Subscription({ searchParams }: { searchParams: PageProps<"/konto/
               <tr className="border-b border-line">
                 <th className="px-5 py-3 font-medium text-muted">Ingår</th>
                 {PLANS.map((p) => (
-                  <th key={p.level} className={`px-3 py-3 text-center font-semibold ${p.level === current.level ? "bg-fill" : ""}`}>
+                  <th key={p.level} className={`px-3 py-3 text-center font-medium ${p.level === current.level ? "bg-fill" : ""}`}>
                     {p.name}
                   </th>
                 ))}
@@ -153,7 +153,7 @@ async function Subscription({ searchParams }: { searchParams: PageProps<"/konto/
       </Panel>
 
       <p className="mt-6 text-sm text-muted">
-        Frågor om planerna? <Link href="/foretag#fragor" className="font-semibold text-ink underline underline-offset-4">Vanliga frågor</Link>
+        Frågor om planerna? <Link href="/foretag#fragor" className="font-medium text-ink underline underline-offset-4">Vanliga frågor</Link>
       </p>
     </KontoShell>
   );

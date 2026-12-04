@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Logo } from "@/components/site-header";
-import { brandFonts } from "../foretag/fonts";
+import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 // UTKAST – skrivet utifrån vad Mapsa faktiskt sparar. Ska granskas och
 // godkännas av Mapsa UF innan rubriken "Utkast" tas bort.
-// TODO(Mapsa UF): fyll i kontaktmejl (KONTAKT nedan).
+// Kontaktmejlen fylls i i src/lib/contact.ts.
 
-const KONTAKT = "[kontaktmejl – fylls i av Mapsa UF]";
+const KONTAKT = CONTACT_EMAIL ?? "[kontaktmejl – fylls i av Mapsa UF]";
 
 export const metadata: Metadata = {
   title: "Integritetspolicy – Mapsa",
@@ -15,16 +15,12 @@ export const metadata: Metadata = {
 
 export default function IntegritetPage() {
   return (
-    <div className={`${brandFonts} min-h-dvh bg-sand text-panel`}>
-      <header className="mx-auto flex h-16 w-full max-w-[1440px] items-center px-4 pt-[env(safe-area-inset-top)] sm:px-8">
-        <Logo />
-      </header>
-      <main className="mx-auto max-w-2xl px-5 pt-8 pb-24 sm:pt-16">
-        <p className="inline-flex rounded-full bg-flame/15 px-3 py-1.5 text-sm font-semibold text-flame">
-          Utkast – granskas av Mapsa UF
-        </p>
-        <h1 className="mt-6 font-serif text-headline">Integritetspolicy</h1>
-        <div className="mt-10 space-y-8 text-base leading-relaxed [&_h2]:text-lg [&_h2]:font-semibold [&_p]:mt-2 [&_p]:text-stone [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_ul]:text-stone">
+    <div className="min-h-dvh bg-canvas text-ink">
+      <SiteHeader />
+      <main className="mx-auto max-w-2xl px-5 pt-10 pb-24 md:pt-20">
+        <span className="eyebrow">Utkast – granskas av Mapsa UF</span>
+        <h1 className="mt-6 text-hero font-medium">Integritetspolicy</h1>
+        <div className="mt-10 space-y-8 text-base leading-relaxed [&_h2]:text-base [&_h2]:font-medium [&_p]:mt-2 [&_p]:text-muted [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_ul]:text-muted">
           <section>
             <h2>Vem är vi?</h2>
             <p>Mapsa drivs av Mapsa UF, ett UF-företag i Karlskrona. Vi ansvarar för uppgifterna som beskrivs här.</p>
@@ -76,6 +72,7 @@ export default function IntegritetPage() {
           </section>
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

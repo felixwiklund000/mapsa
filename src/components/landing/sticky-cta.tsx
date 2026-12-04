@@ -1,6 +1,6 @@
 "use client";
 
-// Mobil: klistrad knapp "Lägg upp ditt företag" längst ner. Syns överallt på
+// Mobil: klistrad knapp "Anmäl ditt företag" längst ner. Syns överallt på
 // /foretag utom när anmälan (#anmal) är i bild.
 
 import { useEffect, useState } from "react";
@@ -36,9 +36,9 @@ export function StickyCta() {
       <a
         href="#anmal"
         tabIndex={hidden ? -1 : 0}
-        className="pressable flex h-14 items-center justify-center rounded-full bg-flame text-lg font-medium text-white shadow-[0_12px_30px_-10px_rgb(255_90_31/0.8)]"
+        className="btn-primary w-full shadow-float"
       >
-        Lägg upp ditt företag
+        Anmäl ditt företag
       </a>
     </div>
   );

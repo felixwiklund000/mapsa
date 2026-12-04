@@ -10,11 +10,11 @@ export function MapLoading({ state = "loading" }: { state?: "loading" | "done" |
       role="status"
       aria-live="polite"
       aria-hidden={done || undefined}
-      className={`absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#f3eee4] text-stone transition-[opacity,visibility] duration-200 ease-out motion-reduce:transition-none ${
+      className={`absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-fill text-muted transition-[opacity,visibility] duration-200 ease-out motion-reduce:transition-none ${
         done ? "invisible opacity-0" : ""
       }`}
     >
-      <MapsaMark className="w-7 text-flame" />
+      <MapsaMark className="w-7 text-accent" />
       <p className="text-sm font-medium">{state === "failed" ? "Kartan kunde inte laddas" : done ? "" : "Laddar kartan…"}</p>
     </div>
   );

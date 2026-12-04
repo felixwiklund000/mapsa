@@ -32,7 +32,7 @@ async function Subscriptions() {
 
   return (
     <AdminShell current="prenumerationer" email={email} newCount={stats.nya} title="Prenumerationer" actions={<ComingSoon />}>
-      <p className="mb-6 flex items-start gap-3 rounded-2xl bg-[#fff1ea] px-5 py-4 text-sm text-[#7c2d12]">
+      <p className="mb-6 flex items-start gap-3 rounded-ui bg-accent-soft px-5 py-4 text-sm text-accent-ink">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
         Förhandsvisning – inga betalningar är kopplade än och inget här tar betalt. Knapparna slås på när vi bygger prenumerationerna.
       </p>
@@ -45,15 +45,15 @@ async function Subscriptions() {
       </div>
 
       {/* Planer */}
-      <h2 className="mt-8 mb-3 text-lg font-semibold">Planer</h2>
+      <h2 className="mt-8 mb-3 text-base font-medium">Planer</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {PLANS.map((p) => (
-          <div key={p.level} className="flex flex-col rounded-2xl border border-line bg-canvas p-5">
+          <div key={p.level} className="flex flex-col rounded-ui border border-line bg-canvas p-5">
             <div className="flex items-center justify-between">
-              <p className="font-semibold">{p.name}</p>
-              <span className="text-xs text-muted">{perLevel(p.level)} företag</span>
+              <p className="font-medium">{p.name}</p>
+              <span className="text-sm text-muted">{perLevel(p.level)} företag</span>
             </div>
-            <p className="mt-3 text-2xl font-bold tracking-tight">{priceLabel(p)}</p>
+            <p className="mt-3 text-2xl font-medium tracking-tight">{priceLabel(p)}</p>
             <ul className="mt-4 flex-1 space-y-2 text-sm">
               {p.features.map((f) => (
                 <li key={f} className="flex gap-2">
@@ -62,7 +62,7 @@ async function Subscriptions() {
                 </li>
               ))}
             </ul>
-            <button type="button" disabled className="mt-5 h-9 rounded-full bg-fill text-sm font-semibold text-muted">
+            <button type="button" disabled className="btn-secondary btn-sm mt-5">
               Redigera plan
             </button>
           </div>
@@ -94,7 +94,7 @@ async function Subscriptions() {
                   <tr key={c.id}>
                     <td className="px-5 py-3">
                       <p className="font-medium">{c.name}</p>
-                      <p className="text-xs text-muted">{getCategory(c.category)?.name}</p>
+                      <p className="text-sm text-muted">{getCategory(c.category)?.name}</p>
                     </td>
                     <td className="px-3 py-3">{PLANS.find((p) => p.level === c.level)?.name ?? c.level}</td>
                     <td className="px-3 py-3">
@@ -102,7 +102,7 @@ async function Subscriptions() {
                     </td>
                     <td className="px-3 py-3 text-muted">—</td>
                     <td className="px-5 py-3 text-right">
-                      <button type="button" disabled className="h-8 rounded-full bg-fill px-3 text-xs font-semibold text-muted">
+                      <button type="button" disabled className="h-8 rounded-full bg-fill px-3 text-sm font-medium text-muted">
                         Byt plan
                       </button>
                     </td>
@@ -121,7 +121,7 @@ async function Subscriptions() {
             <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-fill">
               <CreditCard className="size-5" aria-hidden />
             </span>
-            <p className="mt-3 font-semibold">Inga betalningar ännu</p>
+            <p className="mt-3 font-medium">Inga betalningar ännu</p>
             <p className="mt-1 text-sm text-muted">Här listas betalningar, fakturor och återbetalningar.</p>
           </div>
         </Panel>
@@ -135,7 +135,7 @@ async function Subscriptions() {
             <Setting label="Moms" value="—" />
           </dl>
           <div className="border-t border-line px-5 py-4">
-            <button type="button" disabled className="h-9 rounded-full bg-fill px-4 text-sm font-semibold text-muted">
+            <button type="button" disabled className="btn-secondary btn-sm">
               Koppla betalningar
             </button>
           </div>

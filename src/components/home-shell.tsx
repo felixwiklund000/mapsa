@@ -296,7 +296,6 @@ export function HomeShell({
             insets={insets}
             showZoom={isDesktop}
             fitKey={measured ? items.map((i) => i.slug).join("|") : ""}
-            intro
           />
         )}
       </div>
@@ -309,12 +308,9 @@ export function HomeShell({
         >
           <div className="hidden lg:mb-5 lg:flex lg:items-center lg:justify-between">
             <Logo />
-            <div className="flex items-center gap-1">
-              <Link href="/foretag" className="rounded-full px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-ink">
-                För företag
-              </Link>
-              <SiteMenu current="/karta" />
-            </div>
+            <Link href="/foretag" className="btn-secondary btn-sm">
+              För företag
+            </Link>
           </div>
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1">{search}</div>
@@ -325,7 +321,7 @@ export function HomeShell({
         <motion.section
           aria-label={selectedItem ? `Vald: ${selectedItem.name}` : "Utövare"}
           style={{ "--sheet-h": sheetHeightCss } as never}
-          className="absolute inset-x-0 bottom-0 z-20 flex h-[var(--sheet-h)] flex-col rounded-t-2xl bg-canvas shadow-sheet lg:static lg:h-auto lg:min-h-0 lg:flex-1 lg:rounded-none lg:shadow-none"
+          className="absolute inset-x-0 bottom-0 z-20 flex h-[var(--sheet-h)] flex-col rounded-t-panel bg-canvas shadow-sheet lg:static lg:h-auto lg:min-h-0 lg:flex-1 lg:rounded-none lg:shadow-none"
         >
           {selectedItem ? (
             // Kortet ersätter listan medan det är öppet.

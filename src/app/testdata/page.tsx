@@ -11,9 +11,9 @@ export default function TestdataPage() {
   return (
     <main className="flex-1">
       <SiteHeader />
-      <div className="page-container pt-12 lg:pt-20">
-        <h1 className="text-2xl font-bold lg:text-4xl">Det här är testdata</h1>
-        <div className="mt-4 max-w-[65ch] space-y-4">
+      <div className="page-container flex flex-col items-center pt-16 pb-24 text-center md:pt-28">
+        <h1 className="text-hero font-medium text-balance">Det här är testdata</h1>
+        <div className="mt-4 max-w-xl space-y-4 text-base">
           <p>
             Utövaren du klickade på är påhittad. Vi använder exempelprofiler medan vi bygger Mapsa, och de tas
             bort innan vi lanserar.
@@ -23,8 +23,8 @@ export default function TestdataPage() {
             Fresha eller deras hemsida.
           </p>
         </div>
-        <Link href="/karta" className="btn-primary mt-8 w-full sm:inline-flex sm:w-auto">
-          Tillbaka till alla utövare
+        <Link href="/karta" className="btn-primary mt-8 max-sm:w-full">
+          Tillbaka till kartan
         </Link>
       </div>
     </main>

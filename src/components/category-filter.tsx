@@ -6,7 +6,7 @@ import { filtersToHref, toggleCategoryHref, type Filters } from "@/lib/search";
 // Vald = svart. Scrollar i sidled på mobil (touch-pan-x låter bottenarket
 // dras uppåt/nedåt även med fingret på knapparna).
 
-const chip = "pressable inline-flex h-9 shrink-0 items-center rounded-lg px-3 text-sm font-semibold whitespace-nowrap";
+const chip = "pressable inline-flex h-9 shrink-0 items-center rounded-ui px-3 text-sm font-medium whitespace-nowrap";
 const off = "bg-fill text-ink hover:bg-line";
 const on = "bg-ink text-canvas";
 

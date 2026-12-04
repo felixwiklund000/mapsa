@@ -29,17 +29,17 @@ type Palette = {
 // Dämpad och varm, nära sidans sandtoner, så att de orange prislapparna är
 // det enda som sticker ut.
 const LIGHT: Palette = {
-  land: "#f3eee4",
-  landAlt: "#eee7da",
-  green: "#e2e5d0",
-  wood: "#dbe0c9",
-  water: "#cddce1",
-  road: "#fffdf8",
-  roadCasing: "#e4dccd",
-  path: "#e9e1d3",
-  building: "#e7dfd1",
-  label: "#8a8175",
-  labelHalo: "#fbf8f2",
+  land: "#f4f4f2",
+  landAlt: "#efefec",
+  green: "#e4ebdd",
+  wood: "#dde5d6",
+  water: "#d3e2ea",
+  road: "#ffffff",
+  roadCasing: "#e3e3df",
+  path: "#e8e8e4",
+  building: "#e9e9e5",
+  label: "#7d7d80",
+  labelHalo: "#fafafa",
 };
 
 // Vägbredd (px) som växer med zoomnivån.
@@ -190,7 +190,7 @@ export function mapStyle(): StyleSpecification {
         id: "outside-blekinge",
         type: "fill",
         source: "outside",
-        paint: { "fill-color": "#141312", "fill-opacity": 0.12 },
+        paint: { "fill-color": "#111111", "fill-opacity": 0.12 },
       },
       {
         id: "blekinge-outline",
@@ -198,7 +198,7 @@ export function mapStyle(): StyleSpecification {
         source: "blekinge",
         layout: { "line-join": "round" },
         paint: {
-          "line-color": "#141312",
+          "line-color": "#111111",
           "line-opacity": 0.35,
           "line-width": ["interpolate", ["linear"], ["zoom"], 7, 1, 12, 1.5] as unknown as number,
         },

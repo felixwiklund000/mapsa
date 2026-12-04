@@ -50,7 +50,7 @@ async function Settings() {
         <Panel title="Export">
           <div className="px-5 py-4 text-sm">
             <p className="text-muted">Alla anmälningar och företag som Excel-fil, alltid aktuell.</p>
-            <a href="/admin/anmalningar.xlsx" className="mt-3 inline-flex h-9 items-center rounded-full bg-ink px-4 font-semibold text-canvas">
+            <a href="/admin/anmalningar.xlsx" className="btn-primary btn-sm mt-3">
               Ladda ner Excel
             </a>
           </div>

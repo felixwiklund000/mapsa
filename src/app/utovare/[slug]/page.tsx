@@ -65,26 +65,26 @@ async function Profile({ params }: { params: PageProps<"/utovare/[slug]">["param
       <BackLink />
 
       {/* Bild bara om den finns – ingen tom yta annars. */}
-      {image && <Photo src={image} alt={p.name} category={p.category} eager className="mt-2 aspect-video w-full rounded-xl" />}
+      {image && <Photo src={image} alt={p.name} category={p.category} eager className="mt-2 aspect-video w-full rounded-ui" />}
       {/* Fler bilder (Bas och uppåt): en rad att svepa i */}
       {p.images.length > 1 && (
         <ul className="scrollbar-none -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" aria-label="Fler bilder">
           {p.images.slice(1).map((img, i) => (
             <li key={img.id} className="shrink-0">
-              <Photo src={img.path} alt={`${p.name}, bild ${i + 2}`} category={p.category} className="h-28 w-40 rounded-lg sm:h-32 sm:w-48" />
+              <Photo src={img.path} alt={`${p.name}, bild ${i + 2}`} category={p.category} className="h-28 w-40 rounded-ui sm:h-32 sm:w-48" />
             </li>
           ))}
         </ul>
       )}
 
       <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 ${image ? "mt-5" : "mt-3"}`}>
-        <h1 className="text-2xl font-bold lg:text-4xl">{p.name}</h1>
+        <h1 className="text-2xl font-medium">{p.name}</h1>
         {getPlan(p.level).featured && <FeaturedBadge />}
       </div>
       <p className="mt-1 text-muted">
         {category?.name} · {p.area}
       </p>
-      {price !== null && <p className="mt-3 text-lg font-semibold">fr. {formatPrice(price)}</p>}
+      {price !== null && <p className="mt-3 text-base font-medium">fr. {formatPrice(price)}</p>}
 
       {booking ? (
         <div className="mt-5">
@@ -102,20 +102,20 @@ async function Profile({ params }: { params: PageProps<"/utovare/[slug]">["param
       )}
 
       <section className="mt-10" aria-labelledby="tjanster">
-        <h2 id="tjanster" className="text-lg font-semibold">
+        <h2 id="tjanster" className="text-base font-medium">
           Tjänster
         </h2>
         {p.services.length === 0 ? (
           <p className="mt-2 text-muted">Inga tjänster upplagda än.</p>
         ) : (
-          <ul className="mt-2 divide-y divide-line">
+          <ul className="card mt-3 divide-y divide-line px-4">
             {p.services.map((s) => (
               <li key={s.id} className="flex min-h-16 items-center justify-between gap-4 py-2">
                 <div className="min-w-0">
-                  <p className="font-semibold">{s.name}</p>
+                  <p className="font-medium">{s.name}</p>
                   {s.durationMin && <p className="text-sm text-muted">{s.durationMin} min</p>}
                 </div>
-                <p className="shrink-0 font-semibold">{formatPrice(s.priceSek)}</p>
+                <p className="shrink-0 font-medium">{formatPrice(s.priceSek)}</p>
               </li>
             ))}
           </ul>
@@ -159,7 +159,7 @@ async function Profile({ params }: { params: PageProps<"/utovare/[slug]">["param
 
       {p.description && (
         <section className="mt-8" aria-labelledby="om">
-          <h2 id="om" className="text-lg font-semibold">
+          <h2 id="om" className="text-base font-medium">
             Om {p.name}
           </h2>
           <p className="mt-2 max-w-[65ch] whitespace-pre-line">{p.description}</p>
@@ -168,14 +168,14 @@ async function Profile({ params }: { params: PageProps<"/utovare/[slug]">["param
 
       {videoUrl && (
         <section className="mt-8" aria-labelledby="video">
-          <h2 id="video" className="text-lg font-semibold">
+          <h2 id="video" className="text-base font-medium">
             Video
           </h2>
           {toVideoEmbedUrl(videoUrl) ? (
             <iframe
               src={toVideoEmbedUrl(videoUrl)!}
               title={`Video från ${p.name}`}
-              className="mt-4 aspect-video w-full rounded-lg"
+              className="mt-4 aspect-video w-full rounded-ui"
               allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
               loading="lazy"
@@ -196,7 +196,7 @@ const CONTAINER = "page-container max-w-[752px] pt-[max(12px,env(safe-area-inset
 function BackLink() {
   return (
     <Link href="/karta" aria-label="Alla utövare" className="pressable -ml-1.5 flex size-11 items-center justify-center">
-      <span className="flex size-10 items-center justify-center rounded-full bg-fill text-ink">
+      <span className="flex size-10 items-center justify-center rounded-ui border border-line bg-canvas text-ink">
         <ArrowLeft className="size-5" strokeWidth={2} aria-hidden />
       </span>
     </Link>
@@ -220,10 +220,10 @@ function ProfileSkeleton() {
   return (
     <div className={CONTAINER} aria-busy="true" aria-label="Hämtar profil">
       <div className="size-11" />
-      <div className="mt-3 h-8 w-2/3 animate-pulse rounded-lg bg-fill" />
-      <div className="mt-2 h-4 w-1/3 animate-pulse rounded-lg bg-fill" />
-      <div className="mt-4 h-5 w-24 animate-pulse rounded-lg bg-fill" />
-      <div className="mt-5 h-12 w-full animate-pulse rounded-full bg-fill sm:w-64" />
+      <div className="mt-3 h-8 w-2/3 animate-pulse rounded-ui bg-fill" />
+      <div className="mt-2 h-4 w-1/3 animate-pulse rounded-ui bg-fill" />
+      <div className="mt-4 h-5 w-24 animate-pulse rounded-ui bg-fill" />
+      <div className="mt-5 h-[52px] w-full animate-pulse rounded-ui bg-fill sm:w-64" />
     </div>
   );
 }

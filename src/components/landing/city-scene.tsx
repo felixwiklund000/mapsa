@@ -24,7 +24,7 @@ const C = {
 };
 
 // Kartnålar: läge (x, z) och lapptext.
-const PIN_SWITCH_S = 2.6; // så ofta den valda prislappen byts (sekunder)
+const PIN_SWITCH_S = 4; // så ofta den valda prislappen byts (sekunder)
 
 const PINS = [
   { x: -2.35, z: -2.3, label: "650 kr" },
@@ -183,8 +183,8 @@ export default function CityScene({ accent = "#111111" }: { accent?: string }) {
     const stage = createStage(el, {
       fov: 26,
       direction: [1, 0.95, 1],
-      distance: 19,
-      target: [0, 0.3, 0],
+      distance: 21,
+      target: [0, -0.1, 0],
       fitAspect: 1.25,
       onFrame,
     });

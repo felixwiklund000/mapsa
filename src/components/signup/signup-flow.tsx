@@ -56,9 +56,9 @@ function readRef(): string {
   }
 }
 
-const label = "block text-sm font-semibold text-panel";
+const label = "block text-sm font-medium text-ink";
 const input =
-  "mt-2 block h-14 w-full rounded-xl border border-sand-deep bg-white px-4 text-lg text-panel placeholder:text-stone/70 focus:border-panel focus:outline-none aria-invalid:border-flame";
+  "mt-2 block h-14 w-full rounded-ui border border-line bg-white px-4 text-base text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none aria-invalid:border-accent";
 
 export default function SignupFlow() {
   const [initial] = useState(readDraft);
@@ -137,7 +137,7 @@ export default function SignupFlow() {
 
   const err = (k: keyof SignupErrors) =>
     errors[k] ? (
-      <p id={`fel-${k}`} className="mt-2 text-sm font-medium text-flame">
+      <p id={`fel-${k}`} className="mt-2 text-sm font-medium text-accent">
         {errors[k]}
       </p>
     ) : null;
@@ -147,7 +147,7 @@ export default function SignupFlow() {
       {/* Förhandsvisning: överst och klistrad på mobil, till höger på desktop */}
       <LivePreview
         fields={fields}
-        className="sticky top-[calc(env(safe-area-inset-top)+64px)] z-10 h-[200px] bg-sand pt-1 pb-3 sm:h-[320px] lg:order-2 lg:top-24 lg:h-[600px] lg:pt-0 lg:pb-0"
+        className="sticky top-[calc(env(safe-area-inset-top)+64px)] z-10 h-[200px] bg-canvas pt-1 pb-3 sm:h-[320px] lg:order-2 lg:top-24 lg:h-[600px] lg:pt-0 lg:pb-0"
       />
 
       <form
@@ -161,13 +161,13 @@ export default function SignupFlow() {
       >
         {/* Steg-indikator */}
         <div className="flex items-center justify-between gap-4">
-          <p className="font-mono text-xs tracking-[0.08em] text-stone uppercase">
+          <p className="text-sm tracking-[0.08em] text-muted uppercase">
             Steg {step + 1} av {SIGNUP_STEPS.length} · {SIGNUP_STEPS[step].title}
           </p>
         </div>
         <ol className="mt-3 grid grid-cols-5 gap-1.5" aria-hidden="true">
           {SIGNUP_STEPS.map((s, i) => (
-            <li key={s.title} className={`h-1.5 rounded-full transition-colors duration-300 ${i <= step ? "bg-flame" : "bg-sand-deep"}`} />
+            <li key={s.title} className={`h-1.5 rounded-full transition-colors duration-300 ${i <= step ? "bg-accent" : "bg-fill"}`} />
           ))}
         </ol>
 
@@ -222,7 +222,7 @@ export default function SignupFlow() {
                       data-invalid={Boolean(errors.kategori) && !fields.kategori}
                       onClick={() => set("kategori", c.slug)}
                       className={`pressable h-11 rounded-full px-4 text-base font-medium transition-colors ${
-                        on ? "bg-panel text-white" : "bg-white text-panel ring-1 ring-sand-deep hover:ring-panel/40"
+                        on ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-line hover:ring-ink/40"
                       }`}
                     >
                       {c.name}
@@ -286,7 +286,7 @@ export default function SignupFlow() {
                   aria-describedby={errors.pris ? "fel-pris" : undefined}
                   maxLength={8}
                 />
-                <span className="pointer-events-none absolute top-1/2 right-4 mt-1 -translate-y-1/2 text-lg text-stone">kr</span>
+                <span className="pointer-events-none absolute top-1/2 right-4 mt-1 -translate-y-1/2 text-base text-muted">kr</span>
               </div>
               {err("pris")}
             </div>
@@ -314,7 +314,7 @@ export default function SignupFlow() {
               maxLength={300}
             />
             {err("bokningslank") ?? (
-              <p id="bokning-hjalp" className="mt-2 text-sm text-stone">
+              <p id="bokning-hjalp" className="mt-2 text-sm text-muted">
                 Bokadirekt, Fresha, egen hemsida, Instagram – eller ett telefonnummer.
               </p>
             )}
@@ -362,7 +362,7 @@ export default function SignupFlow() {
             </div>
             <div>
               <label htmlFor="telefon" className={label}>
-                Telefon <span className="font-normal text-stone">(valfritt)</span>
+                Telefon <span className="font-normal text-muted">(valfritt)</span>
               </label>
               <input
                 id="telefon"
@@ -380,7 +380,7 @@ export default function SignupFlow() {
               {err("telefon")}
             </div>
             <div>
-              <label className="flex cursor-pointer items-start gap-3 text-base text-panel">
+              <label className="flex cursor-pointer items-start gap-3 text-base text-ink">
                 <input
                   type="checkbox"
                   name="samtycke"
@@ -392,11 +392,11 @@ export default function SignupFlow() {
                   }}
                   aria-invalid={Boolean(errors.samtycke)}
                   aria-describedby={errors.samtycke ? "fel-samtycke" : undefined}
-                  className="mt-0.5 size-6 shrink-0 accent-flame"
+                  className="mt-0.5 size-6 shrink-0 accent-accent"
                 />
                 <span>
                   Jag godkänner att Mapsa sparar uppgifterna enligt{" "}
-                  <a href="/integritet" target="_blank" className="font-semibold underline underline-offset-4">
+                  <a href="/integritet" target="_blank" className="font-medium underline underline-offset-4">
                     integritetspolicyn
                   </a>
                   .
@@ -408,7 +408,7 @@ export default function SignupFlow() {
         </div>
 
         {errors.form && (
-          <p role="alert" className="mt-6 rounded-xl bg-flame/10 px-4 py-3 text-base font-medium text-panel">
+          <p role="alert" className="mt-6 rounded-ui bg-accent/10 px-4 py-3 text-base font-medium text-ink">
             {errors.form}
           </p>
         )}
@@ -422,7 +422,7 @@ export default function SignupFlow() {
                 setClientErrors({});
                 setStep((s) => Math.max(0, s - 1));
               }}
-              className="pressable flex h-14 items-center gap-2 rounded-full px-5 text-base font-medium text-panel ring-1 ring-sand-deep hover:bg-white"
+              className="btn-secondary"
             >
               <ArrowLeft className="size-5" strokeWidth={2} aria-hidden />
               Tillbaka
@@ -432,7 +432,7 @@ export default function SignupFlow() {
             <button
               type="button"
               onClick={next}
-              className="pressable flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-panel px-6 text-lg font-medium text-white sm:flex-none sm:px-8"
+              className="btn-primary flex-1 sm:flex-none sm:px-8"
             >
               Nästa
               <ArrowRight className="size-5" strokeWidth={2} aria-hidden />
@@ -441,7 +441,7 @@ export default function SignupFlow() {
             <button
               type="submit"
               disabled={pending}
-              className="pressable flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-flame px-6 text-lg font-medium text-white shadow-[0_8px_24px_-8px_rgb(255_90_31/0.7)] disabled:opacity-70 sm:flex-none sm:px-8"
+              className="btn-primary flex-1 sm:flex-none sm:px-8"
             >
               {pending ? (
                 <>
@@ -458,7 +458,7 @@ export default function SignupFlow() {
           )}
         </div>
         {step === last && (
-          <p className="mt-4 text-sm text-stone">
+          <p className="mt-4 text-sm text-muted">
             Gratis första månaden. Inget betalkort. Vi granskar och hör av oss inom 48 timmar.
           </p>
         )}
@@ -569,12 +569,12 @@ function AddressField({
           aria-describedby={error ? "fel-adress" : undefined}
           maxLength={160}
         />
-        {placed && <MapPin className="absolute top-1/2 right-4 mt-1 size-5 -translate-y-1/2 text-flame" strokeWidth={2.25} aria-label="Placerad på kartan" />}
+        {placed && <MapPin className="absolute top-1/2 right-4 mt-1 size-5 -translate-y-1/2 text-accent" strokeWidth={2.25} aria-label="Placerad på kartan" />}
         {open && results.length > 0 && (
           <ul
             id="adress-forslag"
             role="listbox"
-            className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-xl border border-sand-deep bg-white py-1 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.3)]"
+            className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-ui border border-line bg-white py-1 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.3)]"
           >
             {results.map((r, i) => (
               <li
@@ -584,9 +584,9 @@ function AddressField({
                 aria-selected={i === active}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => pick(r)}
-                className={`flex cursor-pointer items-center gap-3 px-4 py-3 text-base text-panel ${i === active ? "bg-sand" : "hover:bg-sand-light"}`}
+                className={`flex cursor-pointer items-center gap-3 px-4 py-3 text-base text-ink ${i === active ? "bg-canvas" : "hover:bg-fill"}`}
               >
-                <MapPin className="size-4 shrink-0 text-stone" strokeWidth={2} aria-hidden />
+                <MapPin className="size-4 shrink-0 text-muted" strokeWidth={2} aria-hidden />
                 {r.label}
               </li>
             ))}
@@ -594,18 +594,18 @@ function AddressField({
         )}
       </div>
       {error ? (
-        <p id="fel-adress" className="mt-2 text-sm font-medium text-flame">
+        <p id="fel-adress" className="mt-2 text-sm font-medium text-accent">
           {error}
         </p>
       ) : (
-        <p className="mt-2 text-sm text-stone">
+        <p className="mt-2 text-sm text-muted">
           {unavailable ? "Adressförslagen svarar inte just nu." : noHits ? "Hittade ingen sådan adress i Blekinge." : "Skriv och välj i listan – kartan visar var den ligger."}
         </p>
       )}
 
       <div className="mt-6">
         {!showAreas ? (
-          <button type="button" onClick={() => setShowAreas(true)} className="text-sm font-semibold text-panel underline underline-offset-4">
+          <button type="button" onClick={() => setShowAreas(true)} className="text-sm font-medium text-ink underline underline-offset-4">
             Hittar du inte adressen? Välj område i stället
           </button>
         ) : (
@@ -631,7 +631,7 @@ function AddressField({
                 </option>
               ))}
             </select>
-            <p className="mt-2 text-sm text-stone">Prislappen hamnar mitt i området. Vi justerar läget när vi granskar.</p>
+            <p className="mt-2 text-sm text-muted">Prislappen hamnar mitt i området. Vi justerar läget när vi granskar.</p>
           </div>
         )}
       </div>

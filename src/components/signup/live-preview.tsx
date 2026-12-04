@@ -34,7 +34,7 @@ export function LivePreview({ fields, className = "" }: { fields: SignupFields; 
 
   return (
     <div className={`flex flex-col gap-3 ${className}`}>
-      <div className="relative min-h-0 flex-1 overflow-hidden rounded-3xl bg-sand-deep">
+      <div className="relative min-h-0 flex-1 overflow-hidden rounded-panel bg-fill">
         <PractitionerMap
           points={points}
           selectedSlug={placed ? DRAFT : null}
@@ -45,27 +45,27 @@ export function LivePreview({ fields, className = "" }: { fields: SignupFields; 
           label="Förhandsvisning av din prislapp på kartan"
         />
         {!placed && (
-          <p className="pointer-events-none absolute inset-x-0 top-3 mx-auto w-fit rounded-full bg-white/90 px-3 py-1.5 text-xs font-medium text-panel shadow-[0_2px_10px_rgb(0_0_0/0.12)]">
+          <p className="pointer-events-none absolute inset-x-0 top-3 mx-auto w-fit rounded-full bg-white/90 px-3 py-1.5 text-sm font-medium text-ink shadow-[0_2px_10px_rgb(0_0_0/0.12)]">
             Din prislapp visas här när du valt adress
           </p>
         )}
       </div>
 
       {/* Kortet kunden ser när hen trycker på din prislapp */}
-      <div className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.25)] sm:p-4" aria-hidden="true">
+      <div className="flex items-center gap-3 rounded-ui bg-white px-3 py-2.5 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.25)] sm:p-4" aria-hidden="true">
         <div className="min-w-0 flex-1">
-          <p className="truncate font-mono text-[11px] tracking-[0.08em] text-stone uppercase">
+          <p className="truncate text-sm tracking-[0.08em] text-muted uppercase">
             {category?.name ?? "Kategori"}
             {fields.adress.trim() ? ` · ${fields.adress.split(",").slice(-1)[0].trim()}` : ""}
           </p>
-          <p className="truncate text-base font-semibold text-panel">{name}</p>
-          <p className="hidden truncate text-sm text-stone sm:block">
+          <p className="truncate text-base font-medium text-ink">{name}</p>
+          <p className="hidden truncate text-sm text-muted sm:block">
             {price ? `${price}${fields.tjanst.trim() ? ` · ${fields.tjanst.trim()}` : ""}` : "Ditt billigaste pris"}
           </p>
         </div>
         <span
-          className={`flex h-10 shrink-0 items-center rounded-lg px-4 text-sm font-semibold transition-colors duration-300 ${
-            bookable ? "bg-flame text-white" : "bg-sand text-stone"
+          className={`flex h-10 shrink-0 items-center rounded-ui px-4 text-sm font-medium transition-colors duration-300 ${
+            bookable ? "bg-accent text-white" : "bg-canvas text-muted"
           }`}
         >
           Boka
