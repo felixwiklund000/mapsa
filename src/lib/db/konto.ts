@@ -67,7 +67,7 @@ export async function kontoExists(email: string): Promise<boolean> {
 }
 
 /** Villkor: företaget p hör till adressen e. */
-function owns(sql: ReturnType<typeof db>, e: string) {
+export function owns(sql: ReturnType<typeof db>, e: string) {
   return sql`(lower(p.email) = ${e} OR EXISTS (
     SELECT 1 FROM ansokningar a WHERE a.practitioner_id = p.id AND lower(a.mejl) = ${e}))`;
 }

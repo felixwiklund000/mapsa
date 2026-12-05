@@ -9,6 +9,7 @@ import { redirect } from "next/navigation";
 import { isBuiltinSlug } from "@/lib/categories";
 import { sniffImage } from "@/lib/image-type";
 import { addImage, deleteImage, getOwnedCompany, makeMainImage, updateCompany } from "@/lib/db/konto";
+import { companySetStatus, isCompanyAction } from "@/lib/db/foretag-bokningar";
 import { removePassword, savePasswordHash } from "@/lib/db/passwords";
 import { hashPassword, PASSWORD_MAX } from "@/lib/password";
 import { newPasswordProblem } from "@/lib/password-rules";
@@ -193,4 +194,19 @@ export async function removeKontoPassword() {
   const email = await requireKonto();
   await removePassword("konto", email);
   revalidatePath("/konto");
+}
+
+/**
+ * Företaget ändrar en boknings status (godkänn, ej betald, avboka). Ägare och
+ * nuvarande status kontrolleras i databasfrågan – går det inte händer inget.
+ */
+export async function changeBookingStatus(f: FormData): Promise<void> {
+  const email = await requireKonto();
+  const id = Number(f.get("id"));
+  const action = String(f.get("atgard") ?? "");
+  if (!Number.isInteger(id) || id <= 0 || !isCompanyAction(action)) return;
+  const ok = await companySetStatus(email, id, action);
+  revalidatePath("/konto/bokningar");
+  revalidatePath("/konto/schema");
+  if (!ok) redirect(`/konto/bokningar?fel=status${f.get("foretag") ? `&id=${encodeURIComponent(String(f.get("foretag")))}` : ""}`);
 }

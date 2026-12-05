@@ -111,3 +111,30 @@ export function formatDuration(min: number): string {
   const m = min % 60;
   return m ? `${h} h ${m} min` : `${h} h`;
 }
+
+/** Färg på statusmärket (Badge i dashboard-ui). */
+export const STATUS_TONE: Record<BookingStatus, "neutral" | "green" | "flame" | "red" | "dark"> = {
+  skickad: "flame",
+  bekraftad: "green",
+  ej_betald: "red",
+  avbruten: "neutral",
+  avbokad: "red",
+  genomford: "dark",
+};
+
+/** Måndagen i veckan för ett datum. */
+export const weekStart = (date: string) => addDays(date, 1 - isoWeekday(date));
+
+/** ISO-veckonummer. */
+export function isoWeek(date: string): number {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return Math.ceil(((d.getTime() - yearStart.getTime()) / 86_400_000 + 1) / 7);
+}
+
+/** Minuter efter midnatt i svensk tid. */
+export function minutesInSweden(at: Date): number {
+  const { time } = formatInSweden(at);
+  return toMinutes(time);
+}

@@ -3,10 +3,12 @@ import { logoutKonto } from "@/app/konto/actions";
 
 // Ramen runt företagens sidor: samma sidhuvud som adminpanelen.
 
-export type KontoPage = "oversikt" | "redigera" | "prenumeration";
+export type KontoPage = "oversikt" | "bokningar" | "schema" | "redigera" | "prenumeration";
 
 const NAV: { key: KontoPage; href: string; label: string }[] = [
   { key: "oversikt", href: "/konto", label: "Översikt" },
+  { key: "bokningar", href: "/konto/bokningar", label: "Bokningar" },
+  { key: "schema", href: "/konto/schema", label: "Schema" },
   { key: "redigera", href: "/konto/redigera", label: "Redigera profil" },
   { key: "prenumeration", href: "/konto/prenumeration", label: "Prenumeration" },
 ];
