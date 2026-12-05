@@ -7,6 +7,7 @@ import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, Lock, MapPin, Plus, Trash2 } from "lucide-react";
 import { saveCompany, type SaveState } from "@/app/konto/actions";
+import { BookingSettings, type BookingSettingsValue } from "./booking-settings";
 
 type Service = { name: string; price: string; duration: string };
 type Company = {
@@ -17,6 +18,7 @@ type Company = {
   lat: number;
   lng: number;
   booking_url: string;
+  booking: BookingSettingsValue;
   email: string;
   phone: string;
   opening_hours: string;
@@ -79,9 +81,12 @@ export function EditForm({
       </Section>
 
       <Section title="Bokning och kontakt">
-        <Field label="Bokningslänk" hint="Länk till din bokning (t.ex. Bokadirekt) eller ett telefonnummer." error={e.booking_url}>
-          <input name="booking_url" defaultValue={company.booking_url} maxLength={300} className={input} inputMode="url" />
-        </Field>
+        <BookingSettings
+          initial={company.booking}
+          errors={e}
+          input={input}
+          hasTimedService={services.some((sv) => sv.name.trim().length >= 2 && /^\d+$/.test(sv.price.trim()) && /^\d+$/.test(sv.duration.trim()))}
+        />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Telefon" error={e.phone}>
             <input name="phone" defaultValue={company.phone} maxLength={40} className={input} inputMode="tel" />
@@ -92,7 +97,7 @@ export function EditForm({
         </div>
       </Section>
 
-      <Section title="Tjänster och priser" description="Det lägsta priset visas på din prislapp på kartan.">
+      <Section title="Tjänster och priser" description="Det lägsta priset visas på din prislapp på kartan. Med Mapsas bokningssystem går bara tjänster med minuter att boka.">
         {e.services && <p className="text-sm text-danger">{e.services}</p>}
         <ul className="space-y-3">
           {services.map((s, i) => (

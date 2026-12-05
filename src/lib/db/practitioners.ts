@@ -2,6 +2,7 @@
 // SQL direkt i sidor eller komponenter.
 
 import { getSql } from "./client.ts";
+import { bookingReadySql } from "./bookings.ts";
 import type { CategorySlug } from "../categories.ts";
 
 export type Level = "grundlistning" | "bas" | "mellan" | "vip";
@@ -31,6 +32,10 @@ export type Practitioner = {
   openingHours: string | null;
   description: string | null;
   bookingUrl: string;
+  /** Egen bokningslänk eller Mapsas bokningssystem. */
+  bookingMode: "egen_lank" | "mapsa";
+  /** Mapsas bokning är uppsatt (Swish, öppettider och tjänst med längd). */
+  bookingReady: boolean;
   email: string;
   phone: string | null;
   campaign: string | null;
@@ -56,6 +61,8 @@ type PractitionerRow = {
   opening_hours: string | null;
   description: string | null;
   booking_url: string;
+  bokningstyp: "egen_lank" | "mapsa";
+  bokning_klar: boolean;
   email: string;
   phone: string | null;
   campaign: string | null;
@@ -127,6 +134,8 @@ async function withRelations(rows: PractitionerRow[]): Promise<Practitioner[]> {
     openingHours: row.opening_hours,
     description: row.description,
     bookingUrl: row.booking_url,
+    bookingMode: row.bokningstyp,
+    bookingReady: row.bokning_klar,
     email: row.email,
     phone: row.phone,
     campaign: row.campaign,
@@ -145,9 +154,9 @@ async function withRelations(rows: PractitionerRow[]): Promise<Practitioner[]> {
 export async function listPublishedPractitioners(): Promise<Practitioner[]> {
   const sql = getSql();
   const rows = await sql<PractitionerRow[]>`
-    SELECT * FROM practitioners
-    WHERE status = 'publicerad'
-    ORDER BY CASE WHEN level IN ('mellan', 'vip') THEN 0 ELSE 1 END, lower(name)`;
+    SELECT p.*, ${bookingReadySql(sql)} AS bokning_klar FROM practitioners p
+    WHERE p.status = 'publicerad'
+    ORDER BY CASE WHEN p.level IN ('mellan', 'vip') THEN 0 ELSE 1 END, lower(p.name)`;
   return withRelations(rows);
 }
 
@@ -155,7 +164,7 @@ export async function listPublishedPractitioners(): Promise<Practitioner[]> {
 export async function getPublishedPractitionerBySlug(slug: string): Promise<Practitioner | undefined> {
   const sql = getSql();
   const rows = await sql<PractitionerRow[]>`
-    SELECT * FROM practitioners WHERE slug = ${slug} AND status = 'publicerad'`;
+    SELECT p.*, ${bookingReadySql(sql)} AS bokning_klar FROM practitioners p WHERE p.slug = ${slug} AND p.status = 'publicerad'`;
   return rows.length > 0 ? (await withRelations([rows[0]]))[0] : undefined;
 }
 

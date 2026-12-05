@@ -98,7 +98,16 @@ export async function kundBild(id: number): Promise<{ data: Buffer; mime: string
   return row?.data && row.mime ? { data: row.data, mime: row.mime } : null;
 }
 
-/** Raderar kontot och profilbilden. */
+/**
+ * Raderar kontot och profilbilden. Bokningar som väntar på företaget avbryts.
+ * Bekräftade bokningar som inte har varit än ligger kvar hos företaget med
+ * namn och telefon, så att de vet vem som kommer. Övriga avidentifieras.
+ */
 export async function deleteKund(id: number): Promise<void> {
-  await db()`DELETE FROM kunder WHERE id = ${id}`;
+  await db().begin(async (tx) => {
+    await tx`UPDATE bokningar SET status = 'avbruten' WHERE kund_id = ${id} AND status = 'skickad'`;
+    await tx`UPDATE bokningar SET kund_namn = 'Raderad kund', kund_telefon = NULL, kund_mejl = NULL
+              WHERE kund_id = ${id} AND NOT (status = 'bekraftad' AND slut > now())`;
+    await tx`DELETE FROM kunder WHERE id = ${id}`;
+  });
 }

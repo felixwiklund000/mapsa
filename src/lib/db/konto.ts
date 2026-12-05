@@ -28,6 +28,7 @@ export type KontoApplication = {
 
 export type KontoService = { id: number; name: string; price_sek: number; duration_min: number | null };
 export type KontoImage = { id: number; path: string };
+export type KontoOpening = { veckodag: number; oppnar: string; stanger: string };
 
 export type KontoCompany = {
   id: number;
@@ -41,6 +42,8 @@ export type KontoCompany = {
   opening_hours: string | null;
   description: string | null;
   booking_url: string;
+  bokningstyp: "egen_lank" | "mapsa";
+  swishnummer: string | null;
   email: string;
   phone: string | null;
   campaign: string | null;
@@ -51,6 +54,7 @@ export type KontoCompany = {
   registered_at: Date;
   services: KontoService[];
   images: KontoImage[];
+  oppettider: KontoOpening[];
 };
 
 /** Finns det något företag eller någon anmälan med den här adressen? */
@@ -75,25 +79,29 @@ export async function kontoOverview(email: string): Promise<{ applications: Kont
     sql<KontoApplication[]>`
       SELECT id, skapad, status, foretagsnamn, kategori, adress, tjanst, pris, practitioner_id
         FROM ansokningar WHERE lower(mejl) = ${e} ORDER BY skapad DESC`,
-    sql<Omit<KontoCompany, "services" | "images">[]>`
+    sql<Omit<KontoCompany, "services" | "images" | "oppettider">[]>`
       SELECT p.id, p.slug, p.name, p.category, p.area, p.address, p.lat, p.lng, p.opening_hours,
-             p.description, p.booking_url, p.email, p.phone, p.campaign, p.video_url, p.level,
+             p.description, p.booking_url, p.bokningstyp, p.swishnummer, p.email, p.phone, p.campaign, p.video_url, p.level,
              p.status, p.booking_clicks, p.registered_at
         FROM practitioners p WHERE ${owns(sql, e)} ORDER BY p.registered_at DESC`,
   ]);
   if (rows.length === 0) return { applications, companies: [] };
   const ids = rows.map((r) => r.id);
-  const [services, images] = await Promise.all([
+  const [services, images, oppettider] = await Promise.all([
     sql<(KontoService & { practitioner_id: number })[]>`
       SELECT id, practitioner_id, name, price_sek, duration_min FROM services
        WHERE practitioner_id IN ${sql(ids)} ORDER BY sort_order, id`,
     sql<(KontoImage & { practitioner_id: number })[]>`
       SELECT id, practitioner_id, path FROM images WHERE practitioner_id IN ${sql(ids)} ORDER BY sort_order, id`,
+    sql<(KontoOpening & { practitioner_id: number })[]>`
+      SELECT practitioner_id, veckodag, to_char(oppnar, 'HH24:MI') AS oppnar, to_char(stanger, 'HH24:MI') AS stanger
+        FROM oppettider WHERE practitioner_id IN ${sql(ids)} ORDER BY veckodag, oppnar`,
   ]);
   const companies = rows.map((r) => ({
     ...r,
     services: services.filter((s) => s.practitioner_id === r.id),
     images: images.filter((i) => i.practitioner_id === r.id),
+    oppettider: oppettider.filter((o) => o.practitioner_id === r.id).map(({ veckodag, oppnar, stanger }) => ({ veckodag, oppnar, stanger })),
   }));
   return { applications, companies };
 }
@@ -110,6 +118,10 @@ export type CompanyUpdate = {
   lat: number;
   lng: number;
   booking_url: string;
+  bokningstyp: "egen_lank" | "mapsa";
+  swishnummer: string | null;
+  /** Öppettider för bokning (ersätts helt). */
+  oppettider: KontoOpening[];
   email: string;
   phone: string | null;
   opening_hours: string | null;
@@ -126,12 +138,17 @@ export async function updateCompany(email: string, id: number, u: CompanyUpdate)
     const [p] = await tx<{ id: number }[]>`
       UPDATE practitioners p SET
         name = ${u.name}, category = ${u.category}, address = ${u.address}, lat = ${u.lat}, lng = ${u.lng},
-        area = ${nearestArea(u.lat, u.lng)}, booking_url = ${u.booking_url}, email = ${u.email},
+        area = ${nearestArea(u.lat, u.lng)}, booking_url = ${u.booking_url}, bokningstyp = ${u.bokningstyp},
+        swishnummer = ${u.swishnummer}, email = ${u.email},
         phone = ${u.phone}, opening_hours = ${u.opening_hours}, description = ${u.description},
         campaign = ${u.campaign}, video_url = ${u.video_url}, updated_at = now()
       WHERE p.id = ${id} AND ${owns(tx as never, e)}
       RETURNING p.id`;
     if (!p) return false;
+    await tx`DELETE FROM oppettider WHERE practitioner_id = ${id}`;
+    for (const o of u.oppettider) {
+      await tx`INSERT INTO oppettider (practitioner_id, veckodag, oppnar, stanger) VALUES (${id}, ${o.veckodag}, ${o.oppnar}, ${o.stanger})`;
+    }
     await tx`DELETE FROM services WHERE practitioner_id = ${id}`;
     for (const [i, s] of u.services.entries()) {
       await tx`INSERT INTO services (practitioner_id, name, price_sek, duration_min, sort_order)

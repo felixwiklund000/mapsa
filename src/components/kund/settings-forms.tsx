@@ -155,7 +155,7 @@ export function DeleteAccountForm() {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<KundFormState, FormData>(deleteKundAccount, null);
   return (
-    <Section id="radera" title="Radera konto" intro="Ditt konto, dina uppgifter och din profilbild tas bort. Det går inte att ångra.">
+    <Section id="radera" title="Radera konto" intro="Ditt konto, dina uppgifter och din profilbild tas bort. Bokningar som väntar på företaget avbryts. Det går inte att ångra.">
       {!open ? (
         <button type="button" onClick={() => setOpen(true)} className="btn-secondary btn-sm text-danger">
           Radera mitt konto

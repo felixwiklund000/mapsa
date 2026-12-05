@@ -165,6 +165,8 @@ export async function approveApplication(id: number): Promise<Approved> {
         tjanst: string;
         pris: number;
         bokningslank: string | null;
+        bokningstyp: "egen_lank" | "mapsa" | null;
+        swishnummer: string | null;
         kontaktnamn: string;
         mejl: string;
         telefon: string | null;
@@ -172,7 +174,7 @@ export async function approveApplication(id: number): Promise<Approved> {
         status: AppStatus;
         practitioner_id: number | null;
       }[]
-    >`SELECT foretagsnamn, kategori, adress, lat, lng, tjanst, pris, bokningslank, kontaktnamn, mejl, telefon,
+    >`SELECT foretagsnamn, kategori, adress, lat, lng, tjanst, pris, bokningslank, bokningstyp, swishnummer, kontaktnamn, mejl, telefon,
              samtycke_at, status, practitioner_id
         FROM ansokningar WHERE id = ${id} FOR UPDATE`;
     if (!a) throw new Error("Anmälan finns inte.");
@@ -190,11 +192,11 @@ export async function approveApplication(id: number): Promise<Approved> {
 
     const [p] = await tx<{ id: number }[]>`
       INSERT INTO practitioners
-        (slug, name, category, area, address, lat, lng, booking_url, email, phone,
+        (slug, name, category, area, address, lat, lng, booking_url, bokningstyp, swishnummer, email, phone,
          level, status, consent_at, registered_at)
       VALUES
         (${slug}, ${a.foretagsnamn}, ${a.kategori}, ${nearestArea(a.lat, a.lng)}, ${a.adress}, ${a.lat}, ${a.lng},
-         ${a.bokningslank ?? ""}, ${a.mejl}, ${a.telefon}, 'grundlistning', 'publicerad', ${a.samtycke_at}, now())
+         ${a.bokningslank ?? ""}, ${a.bokningstyp === "mapsa" ? "mapsa" : "egen_lank"}, ${a.bokningstyp === "mapsa" ? a.swishnummer : null}, ${a.mejl}, ${a.telefon}, 'grundlistning', 'publicerad', ${a.samtycke_at}, now())
       RETURNING id`;
     await tx`INSERT INTO services (practitioner_id, name, price_sek, sort_order) VALUES (${p.id}, ${a.tjanst}, ${a.pris}, 0)`;
     await tx`UPDATE ansokningar SET status = 'godkand', practitioner_id = ${p.id} WHERE id = ${id}`;

@@ -29,7 +29,24 @@ export function toShellItem(p: Practitioner): ShellItem {
         .slice(0, 3)
         .map((s) => s.name)
         .join(" · ") || null,
-    booking: isValidBookingUrl(p.bookingUrl) ? { href: p.bookingUrl, external: isExternalUrl(p.bookingUrl) } : null,
+    ...bookingTarget(p),
     featured: getPlan(p.level).featured,
   };
+}
+
+export const BOOKING_NOT_READY = "Bokning ej tillgänglig än";
+
+/**
+ * Vart Boka leder: egen bokningslänk (som tidigare), Mapsas bokning (/boka/…)
+ * när den är uppsatt – annars ingen knapp, och för Mapsa-företag texten
+ * "Bokning ej tillgänglig än".
+ */
+export function bookingTarget(p: Pick<Practitioner, "slug" | "bookingUrl" | "bookingMode" | "bookingReady">): {
+  booking: { href: string; external: boolean } | null;
+  bookingNote: string | null;
+} {
+  if (p.bookingMode === "mapsa") {
+    return p.bookingReady ? { booking: { href: `/boka/${p.slug}`, external: false }, bookingNote: null } : { booking: null, bookingNote: BOOKING_NOT_READY };
+  }
+  return { booking: isValidBookingUrl(p.bookingUrl) ? { href: p.bookingUrl, external: isExternalUrl(p.bookingUrl) } : null, bookingNote: null };
 }

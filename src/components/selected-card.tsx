@@ -21,6 +21,8 @@ export type CardItem = {
   /** Vad de erbjuder (tjänster), t.ex. "Klippning · Färg". */
   offer?: string | null;
   booking: { href: string; external: boolean } | null;
+  /** Visas i stället för Boka, t.ex. "Bokning ej tillgänglig än". */
+  bookingNote?: string | null;
   /** Mellan/VIP: Utvald-märke. */
   featured?: boolean;
 };
@@ -54,6 +56,7 @@ export function SelectedCard({ item, onClose }: { item: CardItem; onClose?: () =
         </div>
       </div>
       {item.offer && <p className="mt-3 text-sm">{item.offer}</p>}
+      {!item.booking && item.bookingNote && <p className="mt-3 text-sm font-medium text-muted">{item.bookingNote}</p>}
 
       <div className="mt-4 flex items-center gap-2">
         {item.booking ? (

@@ -14,7 +14,8 @@ import { hashPassword, PASSWORD_MAX } from "@/lib/password";
 import { newPasswordProblem } from "@/lib/password-rules";
 import { endKontoSession, requireKonto } from "@/lib/konto-auth";
 import { getPlan } from "@/lib/plans";
-import { normalizeBooking, validateSignup, EMPTY_SIGNUP } from "@/lib/signup";
+import { normalizeBooking, normalizeSwish, validateSignup, EMPTY_SIGNUP } from "@/lib/signup";
+import { MAX_INTERVALS_PER_DAY, validateOpeningHours, WEEKDAYS, type OpeningInterval } from "@/lib/booking";
 import { toVideoEmbedUrl } from "@/lib/urls";
 
 export type SaveState = { ok?: boolean; errors?: Record<string, string> } | null;
@@ -38,6 +39,10 @@ export async function saveCompany(_prev: SaveState, f: FormData): Promise<SaveSt
   if (!company) return { errors: { form: "Hittade inte företaget." } };
   const plan = getPlan(company.level);
 
+  // Bokningssätt: egen länk (som tidigare) eller Mapsas bokningssystem.
+  const bokningstyp = str(f, "bokningstyp", 20) === "mapsa" ? "mapsa" : "egen_lank";
+  const egen = bokningstyp === "egen_lank";
+
   // Samma kontroller som vid anmälan för de fält som finns där.
   const errors: Record<string, string> = validateSignup(
     {
@@ -46,11 +51,12 @@ export async function saveCompany(_prev: SaveState, f: FormData): Promise<SaveSt
       adress: str(f, "address", 200),
       lat: str(f, "lat", 30),
       lng: str(f, "lng", 30),
+      bokningstyp: egen ? "egen_lank" : "",
       bokningslank: str(f, "booking_url", 320),
       mejl: str(f, "email", 200),
       telefon: str(f, "phone", 40),
     },
-    ["foretagsnamn", "adress", "lat", "lng", "bokningslank", "mejl", "telefon"],
+    ["foretagsnamn", "adress", "lat", "lng", ...(egen ? (["bokningstyp"] as const) : []), "mejl", "telefon"],
   ) as Record<string, string>;
   const map: Record<string, string> = { foretagsnamn: "name", kategori: "category", adress: "address", bokningslank: "booking_url", mejl: "email", telefon: "phone" };
   for (const [from, to] of Object.entries(map)) {
@@ -87,6 +93,23 @@ export async function saveCompany(_prev: SaveState, f: FormData): Promise<SaveSt
   });
   if (services.length === 0 && !Object.keys(errors).some((k) => k.startsWith("service_"))) errors.services = "Lägg till minst en tjänst med pris.";
 
+  // Mapsas bokning: Swishnummer och öppettider. Får sparas ofullständigt –
+  // bokningen visas först när allt finns (då står det "Bokning ej tillgänglig än").
+  let swishnummer = company.swishnummer;
+  let oppettider = company.oppettider;
+  if (!egen) {
+    const swishRaw = str(f, "swishnummer", 40);
+    swishnummer = swishRaw ? normalizeSwish(swishRaw) : null;
+    if (swishRaw && !swishnummer) errors.swishnummer = "Skriv ett giltigt Swishnummer: mobilnummer (07…) eller företagsnummer (123…), 10 siffror.";
+    const days = f.getAll("oh_day").map(String);
+    const froms = f.getAll("oh_from").map(String);
+    const tos = f.getAll("oh_to").map(String);
+    const list: OpeningInterval[] = days.slice(0, 7 * MAX_INTERVALS_PER_DAY).map((d, i) => ({ day: Number(d), from: (froms[i] ?? "").slice(0, 5), to: (tos[i] ?? "").slice(0, 5) }));
+    if (list.some((o) => !WEEKDAYS.some((w) => w.day === o.day))) errors.oppettider = "Ogiltig veckodag.";
+    for (const [day, msg] of Object.entries(validateOpeningHours(list))) errors[`oh_${day}`] = msg;
+    oppettider = list.map((o) => ({ veckodag: o.day, oppnar: o.from, stanger: o.to }));
+  }
+
   // En fast kategori, eller den egna kategori företaget redan har.
   const category = str(f, "category", 40);
   if (!isBuiltinSlug(category) && category !== company.category) errors.category = "Välj en kategori.";
@@ -98,7 +121,10 @@ export async function saveCompany(_prev: SaveState, f: FormData): Promise<SaveSt
     address: str(f, "address", 160),
     lat: Number(str(f, "lat", 30)),
     lng: Number(str(f, "lng", 30)),
-    booking_url: normalizeBooking(str(f, "booking_url", 300)) as string,
+    booking_url: egen ? (normalizeBooking(str(f, "booking_url", 300)) as string) : company.booking_url,
+    bokningstyp,
+    swishnummer,
+    oppettider,
     email: str(f, "email", 160).toLowerCase(),
     phone: str(f, "phone", 40) || null,
     opening_hours: opening || null,

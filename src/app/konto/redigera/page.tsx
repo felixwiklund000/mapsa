@@ -79,6 +79,12 @@ async function Edit({ searchParams }: { searchParams: PageProps<"/konto/redigera
             lat: company.lat,
             lng: company.lng,
             booking_url: company.booking_url,
+            booking: {
+              bokningstyp: company.bokningstyp,
+              booking_url: company.booking_url,
+              swishnummer: company.swishnummer ?? "",
+              oppettider: company.oppettider.map((o) => ({ day: o.veckodag, from: o.oppnar, to: o.stanger })),
+            },
             email: company.email,
             phone: company.phone ?? "",
             opening_hours: company.opening_hours ?? "",

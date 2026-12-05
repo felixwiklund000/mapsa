@@ -17,7 +17,8 @@ import { SiteHeader } from "@/components/site-header";
 import { kommunFor } from "@/lib/areas";
 import { getCategory } from "@/lib/categories";
 import { getPublishedPractitionerBySlug, type PractitionerImage } from "@/lib/db/practitioners";
-import { isExternalUrl, isValidBookingUrl, toVideoEmbedUrl } from "@/lib/urls";
+import { toVideoEmbedUrl } from "@/lib/urls";
+import { bookingTarget } from "@/lib/practitioner-item";
 import { BookingButton } from "@/components/booking-button";
 
 export async function generateMetadata(props: PageProps<"/utovare/[slug]">): Promise<Metadata> {
@@ -63,10 +64,11 @@ async function Profile({
   const favorite = isFavorite(p.id, ratings);
 
   const category = getCategory(p.category);
-  const booking = isValidBookingUrl(p.bookingUrl)
-    ? { href: p.bookingUrl, external: isExternalUrl(p.bookingUrl) }
-    : null;
-  const note = `Mapsa bokar inte åt dig. Du går vidare till ${genitive(p.name)} egen bokning.`;
+  const { booking, bookingNote } = bookingTarget(p);
+  const note =
+    p.bookingMode === "mapsa"
+      ? `Du väljer tid här och swishar direkt till ${p.name}.`
+      : `Mapsa bokar inte åt dig. Du går vidare till ${genitive(p.name)} egen bokning.`;
   const videoUrl = p.level === "vip" ? p.videoUrl : null;
   const price = lowestPrice(p);
 
@@ -108,7 +110,7 @@ async function Profile({
           <p className="mt-2 text-sm text-muted">{note}</p>
         </div>
       ) : (
-        <p className="mt-5 text-sm text-muted">Bokningslänk saknas. Kontakta utövaren direkt.</p>
+        <p className="mt-5 text-sm text-muted">{bookingNote ?? "Bokningslänk saknas. Kontakta utövaren direkt."}</p>
       )}
 
       <section className="mt-10" aria-labelledby="tjanster">
