@@ -6,7 +6,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { isCategorySlug } from "@/lib/categories";
+import { isBuiltinSlug } from "@/lib/categories";
 import { addImage, deleteImage, getOwnedCompany, makeMainImage, updateCompany } from "@/lib/db/konto";
 import { endKontoSession, requireKonto } from "@/lib/konto-auth";
 import { getPlan } from "@/lib/plans";
@@ -39,7 +39,6 @@ export async function saveCompany(_prev: SaveState, f: FormData): Promise<SaveSt
     {
       ...EMPTY_SIGNUP,
       foretagsnamn: str(f, "name", 100),
-      kategori: str(f, "category", 40) as typeof EMPTY_SIGNUP.kategori,
       adress: str(f, "address", 200),
       lat: str(f, "lat", 30),
       lng: str(f, "lng", 30),
@@ -47,7 +46,7 @@ export async function saveCompany(_prev: SaveState, f: FormData): Promise<SaveSt
       mejl: str(f, "email", 200),
       telefon: str(f, "phone", 40),
     },
-    ["foretagsnamn", "kategori", "adress", "lat", "lng", "bokningslank", "mejl", "telefon"],
+    ["foretagsnamn", "adress", "lat", "lng", "bokningslank", "mejl", "telefon"],
   ) as Record<string, string>;
   const map: Record<string, string> = { foretagsnamn: "name", kategori: "category", adress: "address", bokningslank: "booking_url", mejl: "email", telefon: "phone" };
   for (const [from, to] of Object.entries(map)) {
@@ -84,7 +83,9 @@ export async function saveCompany(_prev: SaveState, f: FormData): Promise<SaveSt
   });
   if (services.length === 0 && !Object.keys(errors).some((k) => k.startsWith("service_"))) errors.services = "Lägg till minst en tjänst med pris.";
 
-  if (!isCategorySlug(str(f, "category", 40))) errors.category = "Välj en kategori.";
+  // En fast kategori, eller den egna kategori företaget redan har.
+  const category = str(f, "category", 40);
+  if (!isBuiltinSlug(category) && category !== company.category) errors.category = "Välj en kategori.";
   if (Object.keys(errors).length > 0) return { errors };
 
   const ok = await updateCompany(email, id, {
@@ -149,5 +150,5 @@ export async function setMainImage(f: FormData) {
 
 export async function logoutKonto() {
   await endKontoSession();
-  redirect("/konto/logga-in");
+  redirect("/logga-in");
 }

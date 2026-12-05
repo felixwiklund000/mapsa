@@ -28,6 +28,7 @@ Lägg filen i repot som `docs/hemsida-brief.md`. Claude Code ska läsa den innan
 | `/foretag/tack` | Företagare | Bekräftelse och vad som händer nu |
 | `/utovare/[slug]` | Kunder | Profil: bildgalleri, tjänster, snittbetyg och stjärnbetyg |
 | `/topplista` | Kunder | Favoriterna i varje kategori, rankat efter snittbetyg |
+| `/logga-in` | Företag och admin | Gemensam inloggning: välj Företag eller Admin, länken i mejlet leder direkt till `/konto` eller `/admin` |
 | `/omdome/bekrafta` | Kunder | Länken i mejlet som bekräftar ett betyg |
 | `/integritet` | Alla | Integritetspolicy (krävs eftersom vi samlar in uppgifter) |
 | `/karta?visning=1` | Julmarknaden | Visningsläge för skärmen i montern |
@@ -146,6 +147,14 @@ Formuläret i steg, med förhandsvisningen som uppdateras direkt:
 **Mobil:** en klistrad knapp längst ner, "Lägg upp ditt företag", som syns överallt utom när formuläret är i bild.
 
 ---
+
+## 5b. Egna kategorier
+
+- I anmälan finns de sex fasta kategorierna och **Annat…**. Väljer man Annat skriver man sin kategori själv.
+- Medan man skriver föreslås kategorier som redan finns (fasta och egna). Väljer man ett förslag hamnar man i samma kategori.
+- Liknande stavning räknas som samma kategori: stora/små bokstäver, å/ä/ö, mellanslag, dubbla bokstäver och 1–2 felskrivna bokstäver ("Joga", "Yooga" → Yoga). Den som skrev först bestämmer stavningen.
+- Nya kategorier sparas när anmälan skickas (tabellen `kategorier`, `supabase/kategorier.sql`) och visas sedan på kartan som filter när någon utövare har dem.
+- Admin ser och tar bort förslag under Inställningar → Egna kategorier.
 
 ## 6. Anmälan – data och flöde
 

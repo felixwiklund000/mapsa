@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ArrowRight } from "lucide-react";
 import { TopListRow } from "../top-list-row";
-import { CATEGORIES } from "@/lib/categories";
+import { getCategory, sortCategorySlugs } from "@/lib/categories";
 import { getTopList } from "@/lib/db/top-list";
 
 // Startsidan: favoriten (etta på topplistan) i varje kategori. Visas inte alls
@@ -10,7 +10,7 @@ import { getTopList } from "@/lib/db/top-list";
 export async function Favorites() {
   await connection();
   const ranked = await getTopList();
-  const top = CATEGORIES.map((c) => ({ c, first: ranked.get(c.slug)?.[0] })).filter((x) => x.first);
+  const top = sortCategorySlugs(ranked.keys()).map((slug) => ({ c: getCategory(slug) ?? { slug, name: slug }, first: ranked.get(slug)?.[0] })).filter((x) => x.first);
   if (top.length === 0) return null;
   return (
     <section id="favoriter" className="page-container scroll-mt-20 pb-20 md:pb-28">

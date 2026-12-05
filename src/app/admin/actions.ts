@@ -11,6 +11,7 @@ import { createKontoLoginToken } from "@/lib/konto-auth";
 import { sendApprovalMail } from "@/lib/mail";
 import { siteUrl } from "@/lib/site-url";
 import { deleteRating } from "@/lib/db/ratings";
+import { deleteCustomCategory } from "@/lib/db/categories";
 import {
   approveApplication,
   deleteApplication,
@@ -94,7 +95,7 @@ export async function removeCompany(formData: FormData) {
 
 export async function logout() {
   await endSession();
-  redirect("/admin/logga-in");
+  redirect("/logga-in?som=admin");
 }
 
 // Ta bort ett stjärnbetyg (t.ex. ett misstänkt falskt).
@@ -103,4 +104,11 @@ export async function removeRating(formData: FormData) {
   await deleteRating(idFrom(formData));
   refresh();
   revalidatePath("/topplista");
+}
+
+export async function removeCategory(formData: FormData) {
+  await requireAdmin();
+  const slug = String(formData.get("slug") ?? "").slice(0, 40);
+  if (slug) await deleteCustomCategory(slug);
+  revalidatePath("/admin/installningar");
 }

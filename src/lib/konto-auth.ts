@@ -49,6 +49,6 @@ export async function getKontoEmail(): Promise<string | null> {
 
 export async function requireKonto(): Promise<string> {
   const email = await getKontoEmail();
-  if (!email) redirect("/konto/logga-in");
+  if (!email) redirect("/logga-in");
   return email;
 }

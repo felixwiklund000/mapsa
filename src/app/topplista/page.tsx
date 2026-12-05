@@ -4,7 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { TopListRow } from "@/components/top-list-row";
-import { CATEGORIES } from "@/lib/categories";
+import { getCategory, sortCategorySlugs } from "@/lib/categories";
 import { getTopList } from "@/lib/db/top-list";
 import { MIN_RATINGS } from "@/lib/ratings";
 
@@ -37,7 +37,7 @@ export default function TopListPage() {
 async function Lists() {
   await connection();
   const ranked = await getTopList();
-  const groups = CATEGORIES.map((c) => ({ c, list: ranked.get(c.slug) ?? [] })).filter((g) => g.list.length > 0);
+  const groups = sortCategorySlugs(ranked.keys()).map((slug) => ({ c: getCategory(slug) ?? { slug, name: slug }, list: ranked.get(slug) ?? [] }));
   if (groups.length === 0) {
     return (
       <div className="mx-auto mt-14 max-w-xl rounded-panel bg-fill p-8 text-center">

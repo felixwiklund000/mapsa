@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CATEGORIES, type CategorySlug } from "@/lib/categories";
+import { CATEGORIES, getCategory, sortCategorySlugs, type CategorySlug } from "@/lib/categories";
 import { filtersToHref, toggleCategoryHref, type Filters } from "@/lib/search";
 
 // Filter: bara kategorier (flerval) – kartan visar redan området. Chips 36 px, #F3F3F3, 14/600.
@@ -28,7 +28,7 @@ export function CategoryFilter({ filters, available }: { filters?: Filters; avai
             Alla
           </Link>
         </li>
-        {CATEGORIES.filter((c) => !available || available.includes(c.slug) || selected.includes(c.slug)).map((c) => {
+        {shownCategories(available, selected).map((c) => {
           const active = selected.includes(c.slug);
           return (
             <li key={c.slug}>
@@ -46,4 +46,10 @@ export function CategoryFilter({ filters, available }: { filters?: Filters; avai
       </ul>
     </nav>
   );
+}
+
+// Fasta kategorier (de som har utövare) och egna kategorier som har utövare.
+function shownCategories(available: CategorySlug[] | undefined, selected: CategorySlug[]) {
+  const slugs = available ? sortCategorySlugs([...available, ...selected]) : CATEGORIES.map((c) => c.slug);
+  return slugs.map((s) => getCategory(s)).filter((c) => c !== undefined);
 }

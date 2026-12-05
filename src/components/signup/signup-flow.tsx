@@ -11,6 +11,7 @@ import { ArrowLeft, ArrowRight, Check, LoaderCircle, MapPin } from "lucide-react
 import { submitSignup, type SignupState } from "@/app/foretag/actions";
 import { AREAS } from "@/lib/areas";
 import { CATEGORIES } from "@/lib/categories";
+import { CategoryCombo } from "./category-combo";
 import { EMPTY_SIGNUP, SIGNUP_STEPS, validateSignup, type SignupErrors, type SignupFields } from "@/lib/signup";
 import { LivePreview } from "./live-preview";
 
@@ -229,8 +230,33 @@ export default function SignupFlow() {
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={fields.kategori === "egen"}
+                  data-invalid={Boolean(errors.kategori) && !fields.kategori}
+                  onClick={() => set("kategori", "egen")}
+                  className={`pressable h-11 rounded-full px-4 text-base font-medium transition-colors ${
+                    fields.kategori === "egen" ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-line hover:ring-ink/40"
+                  }`}
+                >
+                  Annat…
+                </button>
               </div>
               {err("kategori")}
+              {fields.kategori === "egen" && (
+                <CategoryCombo
+                  value={fields.egenKategori}
+                  onChange={(v) => set("egenKategori", v)}
+                  onPickBuiltin={(slug) => {
+                    set("kategori", slug);
+                    set("egenKategori", "");
+                  }}
+                  invalid={Boolean(errors.egenKategori)}
+                  describedBy={errors.egenKategori ? "fel-egenKategori" : undefined}
+                />
+              )}
+              {err("egenKategori")}
             </div>
           </fieldset>
 

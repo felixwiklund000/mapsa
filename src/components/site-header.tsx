@@ -34,6 +34,9 @@ export function SiteHeader({ cta = "karta", className = "" }: { cta?: "karta" | 
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <Link href="/logga-in" className="inline-flex h-10 items-center rounded-ui px-3 text-sm font-medium text-ink/80 hover:bg-fill hover:text-ink max-md:hidden">
+            Logga in
+          </Link>
           <Link href={button.href} className="btn-primary btn-sm max-md:hidden">
             {button.label}
           </Link>
@@ -62,7 +65,7 @@ export function SiteFooter() {
           <Link href="/foretag" className="hover:text-ink">
             För företag
           </Link>
-          <Link href="/konto" className="hover:text-ink">
+          <Link href="/logga-in" className="hover:text-ink">
             Logga in
           </Link>
           <Link href="/integritet" className="hover:text-ink">

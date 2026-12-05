@@ -5,7 +5,7 @@
 
 import { useMemo } from "react";
 import { PractitionerMap, type MapPoint } from "@/components/practitioner-map";
-import { getCategory } from "@/lib/categories";
+import { customSlug, getCategory } from "@/lib/categories";
 import { normalizeBooking, type SignupFields } from "@/lib/signup";
 
 const NO_INSETS = { top: 0, bottom: 0, left: 0, right: 0 };
@@ -18,7 +18,7 @@ export function priceLabel(f: SignupFields): string | null {
 }
 
 export function LivePreview({ fields, className = "" }: { fields: SignupFields; className?: string }) {
-  const category = getCategory(fields.kategori);
+  const category = getCategory(fields.kategori === "egen" ? customSlug(fields.egenKategori) : fields.kategori);
   const name = fields.foretagsnamn.trim() || "Ditt företag";
   const price = priceLabel(fields);
   const lat = Number(fields.lat);

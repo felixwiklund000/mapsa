@@ -4,6 +4,10 @@ import { AdminShell, Badge, ComingSoon, Panel } from "@/components/admin/admin-s
 import { AdminSkeleton } from "@/components/admin/admin-skeleton";
 import { adminEmails, requireAdmin } from "@/lib/admin-auth";
 import { adminStats } from "@/lib/db/admin";
+import { listCustomCategoriesForAdmin } from "@/lib/db/categories";
+import { getCategory } from "@/lib/categories";
+import { ActionButton } from "@/components/admin/action-button";
+import { removeCategory } from "../actions";
 
 export const metadata: Metadata = { title: "Inställningar" };
 
@@ -17,7 +21,7 @@ export default function SettingsPage() {
 
 async function Settings() {
   const email = await requireAdmin();
-  const stats = await adminStats();
+  const [stats, categories] = await Promise.all([adminStats(), listCustomCategoriesForAdmin()]);
   const mailReady = Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
 
   return (
@@ -45,6 +49,32 @@ async function Settings() {
               <dd className="truncate font-medium">{process.env.GMAIL_USER ?? "—"}</dd>
             </div>
           </dl>
+        </Panel>
+
+        <Panel
+          title="Egna kategorier"
+          description="Kategorier som företag skrivit in själva. De föreslås för nästa som skriver något liknande. Tar du bort en försvinner förslaget – företag som redan har den behåller den."
+        >
+          {categories.length === 0 ? (
+            <p className="px-5 py-6 text-sm text-muted">Inga egna kategorier än.</p>
+          ) : (
+            <ul className="divide-y divide-line text-sm">
+              {categories.map((c) => (
+                <li key={c.slug} className="flex items-center justify-between gap-3 px-5 py-3">
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">{getCategory(c.slug)?.name ?? c.slug}</span>
+                    <span className="text-muted">{c.anvands === 1 ? "1 företag" : `${c.anvands} företag`}</span>
+                  </span>
+                  <form action={removeCategory}>
+                    <input type="hidden" name="slug" value={c.slug} />
+                    <ActionButton variant="danger" confirm="Ta bort förslaget?">
+                      Ta bort
+                    </ActionButton>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
         </Panel>
 
         <Panel title="Export">

@@ -6,7 +6,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { CircleHelp, Map, Menu, Store, Trophy, X, type LucideIcon } from "lucide-react";
+import { CircleHelp, LogIn, Map, Menu, Store, Trophy, X, type LucideIcon } from "lucide-react";
 
 type Item = { href: string; label: string; hint?: string; icon: LucideIcon; match?: string };
 
@@ -130,6 +130,15 @@ export function SiteMenu({
             >
               <CircleHelp className="size-5 text-muted" strokeWidth={2} aria-hidden />
               {BUSINESS[1].label}
+            </Link>
+            <Link
+              href="/logga-in"
+              data-menu-item
+              onClick={close}
+              className="flex items-center gap-3 rounded-ui px-3 py-2.5 text-base outline-none hover:bg-fill focus-visible:bg-fill"
+            >
+              <LogIn className="size-5 text-muted" strokeWidth={2} aria-hidden />
+              Logga in
             </Link>
           </nav>
           <p className="mt-1 border-t border-line px-3 pt-3 pb-1.5 text-sm text-muted">Mapsa UF · Karlskrona</p>

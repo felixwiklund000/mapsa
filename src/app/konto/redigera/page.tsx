@@ -5,7 +5,7 @@ import { Panel } from "@/components/dashboard-ui";
 import { KontoShell, KontoSkeleton } from "@/components/konto/konto-shell";
 import { EditForm } from "@/components/konto/edit-form";
 import { ImageManager } from "@/components/konto/image-manager";
-import { CATEGORIES } from "@/lib/categories";
+import { CATEGORIES, getCategory, isBuiltinSlug } from "@/lib/categories";
 import { kontoOverview } from "@/lib/db/konto";
 import { requireKonto } from "@/lib/konto-auth";
 import { getPlan } from "@/lib/plans";
@@ -87,7 +87,11 @@ async function Edit({ searchParams }: { searchParams: PageProps<"/konto/redigera
             video_url: company.video_url ?? "",
             services: company.services.map((s) => ({ name: s.name, price: String(s.price_sek), duration: s.duration_min ? String(s.duration_min) : "" })),
           }}
-          categories={CATEGORIES.map((c) => ({ slug: c.slug, name: c.name }))}
+          categories={[
+            ...CATEGORIES.map((c) => ({ slug: c.slug as string, name: c.name as string })),
+            // Egen kategori från anmälan finns kvar som val.
+            ...(isBuiltinSlug(company.category) ? [] : [{ slug: company.category, name: getCategory(company.category)?.name ?? company.category }]),
+          ]}
           plan={{ name: plan.name, description: plan.description, campaign: plan.campaign, video: plan.video }}
         />
         <div className="lg:sticky lg:top-32 lg:self-start">

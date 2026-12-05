@@ -3,11 +3,12 @@
 // servern (actions.ts) – servern litar aldrig på webbläsaren.
 
 import blekinge from "./blekinge-geo.json";
-import { CATEGORIES, type CategorySlug } from "./categories.ts";
+import { customSlug, isBuiltinSlug } from "./categories.ts";
 
 export type SignupFields = {
   foretagsnamn: string;
-  kategori: CategorySlug | "";
+  kategori: string; // en fast kategori, eller "egen" (då gäller egenKategori)
+  egenKategori: string;
   adress: string;
   lat: string; // text i formuläret, tal på servern
   lng: string;
@@ -22,6 +23,7 @@ export type SignupFields = {
 export const EMPTY_SIGNUP: SignupFields = {
   foretagsnamn: "",
   kategori: "",
+  egenKategori: "",
   adress: "",
   lat: "",
   lng: "",
@@ -37,7 +39,7 @@ export type SignupErrors = Partial<Record<keyof SignupFields | "samtycke" | "for
 
 /** Stegen i formuläret och vilka fält som hör till vart och ett. */
 export const SIGNUP_STEPS: { title: string; fields: (keyof SignupFields)[] }[] = [
-  { title: "Företaget", fields: ["foretagsnamn", "kategori"] },
+  { title: "Företaget", fields: ["foretagsnamn", "kategori", "egenKategori"] },
   { title: "Adress", fields: ["adress", "lat", "lng"] },
   { title: "Pris", fields: ["tjanst", "pris"] },
   { title: "Bokning", fields: ["bokningslank"] },
@@ -71,7 +73,12 @@ export function validateSignup(f: SignupFields, only?: (keyof SignupFields)[]): 
 
   if (check("foretagsnamn") && (len(f.foretagsnamn) < 2 || len(f.foretagsnamn) > 80))
     e.foretagsnamn = "Skriv företagets namn.";
-  if (check("kategori") && !CATEGORIES.some((c) => c.slug === f.kategori)) e.kategori = "Välj en kategori.";
+  if (check("kategori")) {
+    if (f.kategori === "egen") {
+      const t = f.egenKategori.trim();
+      if (t.length < 2 || t.length > 40 || customSlug(t).length < 2) e.egenKategori = "Skriv vilken kategori du är (2–40 tecken).";
+    } else if (!isBuiltinSlug(f.kategori)) e.kategori = "Välj en kategori.";
+  }
   if (check("adress") || check("lat") || check("lng")) {
     const lat = Number(f.lat);
     const lng = Number(f.lng);

@@ -10,7 +10,7 @@ import { after } from "next/server";
 import { insertApplication, recentApplications, type NewApplication } from "@/lib/db/applications";
 import { sendSignupMails } from "@/lib/mail";
 import { cleanRef, EMPTY_SIGNUP, normalizeBooking, validateSignup, type SignupErrors, type SignupFields } from "@/lib/signup";
-import type { CategorySlug } from "@/lib/categories";
+import { resolveCustomCategory } from "@/lib/db/categories";
 
 export type SignupState = { errors: SignupErrors } | null;
 
@@ -36,9 +36,22 @@ export async function submitSignup(_prev: SignupState, formData: FormData): Prom
   if (formData.get("samtycke") !== "ja") errors.samtycke = "Du behöver godkänna att vi sparar uppgifterna.";
   if (Object.keys(errors).length > 0) return { errors };
 
+  // Egen kategori: samma som en befintlig om den stavas nästan likadant, annars en ny.
+  let kategori = fields.kategori;
+  if (kategori === "egen") {
+    try {
+      const resolved = await resolveCustomCategory(fields.egenKategori);
+      if (!resolved) return { errors: { egenKategori: "Skriv vilken kategori du är (2–40 tecken)." } };
+      kategori = resolved;
+    } catch (err) {
+      console.error("Kategorin kunde inte sparas", err);
+      return { errors: { form: "Något gick fel när vi skulle spara. Försök igen om en stund – inget av det du skrivit har försvunnit." } };
+    }
+  }
+
   const application: NewApplication = {
     foretagsnamn: fields.foretagsnamn.trim(),
-    kategori: fields.kategori as CategorySlug,
+    kategori,
     adress: fields.adress.trim(),
     lat: Number(fields.lat),
     lng: Number(fields.lng),

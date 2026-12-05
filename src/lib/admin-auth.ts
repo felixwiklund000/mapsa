@@ -74,7 +74,7 @@ export async function getAdmin(): Promise<string | null> {
 /** Används överst i varje adminsida och server action. */
 export async function requireAdmin(): Promise<string> {
   const email = await getAdmin();
-  if (!email) redirect("/admin/logga-in");
+  if (!email) redirect("/logga-in?som=admin");
   return email;
 }
 
