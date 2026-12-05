@@ -4,7 +4,8 @@
 // först när du tryckt på länken i mejlet vi skickar.
 
 import { useActionState, useState } from "react";
-import { Mail, Star } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { Check, Mail, Star } from "lucide-react";
 import { submitRating, type RatingState } from "@/app/utovare/[slug]/actions";
 
 const LABELS = ["", "Dåligt", "Mindre bra", "Okej", "Bra", "Mycket bra"];
@@ -14,6 +15,19 @@ export function RatingForm({ slug, name }: { slug: string; name: string }) {
   const [stars, setStars] = useState(0);
   const [hover, setHover] = useState(0);
   const shown = hover || stars;
+  // Bekräftelselänken skickar hit med ?betyg=tack.
+  const thanks = useSearchParams().get("betyg") === "tack";
+
+  if (thanks) {
+    return (
+      <p className="flex items-center gap-3 text-base font-medium" role="status">
+        <span className="flex size-8 items-center justify-center rounded-full bg-ink text-white">
+          <Check className="size-4" strokeWidth={2.5} aria-hidden />
+        </span>
+        Tack! Ditt betyg är bekräftat.
+      </p>
+    );
+  }
 
   if (state?.sent) {
     return (

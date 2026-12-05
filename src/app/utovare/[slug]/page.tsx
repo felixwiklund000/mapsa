@@ -3,20 +3,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { ArrowLeft, Check, Clock, Mail, MapPin, Phone, Tag, Trophy } from "lucide-react";
+import { ArrowLeft, Clock, Mail, MapPin, Phone, Tag, Trophy } from "lucide-react";
 import { Photo } from "@/components/photo";
 import { CategoryTile } from "@/components/category-icon";
 import { RatingBadge } from "@/components/rating/stars";
 import { RatingForm } from "@/components/rating/rating-form";
 import { ratingSummaries } from "@/lib/db/ratings";
-import { isFavorite, rankByCategory } from "@/lib/ranking";
+import { isFavorite } from "@/lib/ranking";
 import { FeaturedBadge } from "@/components/featured-badge";
 import { getPlan } from "@/lib/plans";
 import { formatPrice, lowestPrice } from "@/components/practitioner-row";
 import { SiteHeader } from "@/components/site-header";
 import { kommunFor } from "@/lib/areas";
 import { getCategory } from "@/lib/categories";
-import { getPublishedPractitionerBySlug, listPublishedPractitioners, type PractitionerImage } from "@/lib/db/practitioners";
+import { getPublishedPractitionerBySlug, type PractitionerImage } from "@/lib/db/practitioners";
 import { isExternalUrl, isValidBookingUrl, toVideoEmbedUrl } from "@/lib/urls";
 import { BookingButton } from "@/components/booking-button";
 
@@ -40,7 +40,7 @@ export default function PractitionerPage(props: PageProps<"/utovare/[slug]">) {
       {/* Mobil: ingen header (bakåtknappen ligger överst). Desktop: header med logga. */}
       <SiteHeader className="hidden lg:block" />
       <Suspense fallback={<ProfileSkeleton />}>
-        <Profile params={props.params} searchParams={props.searchParams} />
+        <Profile params={props.params} />
       </Suspense>
     </main>
   );
@@ -52,18 +52,15 @@ export default function PractitionerPage(props: PageProps<"/utovare/[slug]">) {
 // "Mer info" låg i vyn innan, och tar inte emot tryck de första 600 ms (tap-guard).
 async function Profile({
   params,
-  searchParams,
 }: {
   params: PageProps<"/utovare/[slug]">["params"];
-  searchParams: PageProps<"/utovare/[slug]">["searchParams"];
 }) {
   await connection();
   const { slug } = await params;
-  const [p, all, ratings, sp] = await Promise.all([getPublishedPractitionerBySlug(slug), listPublishedPractitioners(), ratingSummaries(), searchParams]);
+  const [p, ratings] = await Promise.all([getPublishedPractitionerBySlug(slug), ratingSummaries()]);
   if (!p) notFound();
   const rating = ratings.get(p.id);
-  const favorite = isFavorite(p, rankByCategory(all, ratings));
-  const thanks = sp.betyg === "tack";
+  const favorite = isFavorite(p.id, ratings);
 
   const category = getCategory(p.category);
   const booking = isValidBookingUrl(p.bookingUrl)
@@ -202,16 +199,7 @@ async function Profile({
       )}
       {/* Stjärnbetyg */}
       <section id="betyg" className="mt-10 scroll-mt-6 rounded-panel bg-fill p-6 sm:p-8" aria-label="Betygsätt">
-        {thanks ? (
-          <p className="flex items-center gap-3 text-base font-medium" role="status">
-            <span className="flex size-8 items-center justify-center rounded-full bg-ink text-white">
-              <Check className="size-4" strokeWidth={2.5} aria-hidden />
-            </span>
-            Tack! Ditt betyg är bekräftat.
-          </p>
-        ) : (
-          <RatingForm slug={p.slug} name={p.name} />
-        )}
+        <RatingForm slug={p.slug} name={p.name} />
       </section>
     </article>
   );

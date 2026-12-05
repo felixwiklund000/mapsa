@@ -16,13 +16,22 @@ export function rankByCategory(all: Practitioner[], ratings: Map<number, RatingS
     list.push({ practitioner: p, rating });
     out.set(p.category, list);
   }
-  for (const list of out.values()) {
-    list.sort((a, b) => rankScore(b.rating) - rankScore(a.rating) || b.rating.count - a.rating.count || a.practitioner.name.localeCompare(b.practitioner.name, "sv"));
-  }
+  for (const list of out.values()) list.sort((a, b) => compare(a.rating, a.practitioner.name, b.rating, b.practitioner.name));
   return out;
 }
 
-/** Är utövaren etta i sin kategori? */
-export function isFavorite(p: Practitioner, ranked: Map<CategorySlug, Ranked[]>): boolean {
-  return ranked.get(p.category)?.[0]?.practitioner.id === p.id;
+// Högst viktat snitt först, sedan flest betyg, sedan namn.
+function compare(a: RatingSummary, aName: string, b: RatingSummary, bName: string): number {
+  return rankScore(b) - rankScore(a) || b.count - a.count || aName.localeCompare(bName, "sv");
+}
+
+/** Är utövaren etta i sin kategori? Räknas fram bara ur betygen (ingen extra fråga). */
+export function isFavorite(id: number, ratings: Map<number, RatingSummary & { category: string; name: string }>): boolean {
+  const me = ratings.get(id);
+  if (!me || me.count < MIN_RATINGS) return false;
+  for (const [otherId, r] of ratings) {
+    if (otherId === id || r.category !== me.category || r.count < MIN_RATINGS) continue;
+    if (compare(r, r.name, me, me.name) < 0) return false;
+  }
+  return true;
 }

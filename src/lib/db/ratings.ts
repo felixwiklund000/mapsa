@@ -4,13 +4,17 @@
 import { getAdminSql, getSql } from "./client.ts";
 import type { RatingSummary } from "../ratings.ts";
 
-/** Snitt och antal bekräftade betyg per utövare. */
-export async function ratingSummaries(): Promise<Map<number, RatingSummary>> {
+export type RatedSummary = RatingSummary & { category: string; name: string };
+
+/** Snitt och antal bekräftade betyg per publicerad utövare (med kategori och namn för rankingen). */
+export async function ratingSummaries(): Promise<Map<number, RatedSummary>> {
   const sql = getSql();
-  const rows = await sql<{ practitioner_id: number; avg: string; count: number }[]>`
-    SELECT practitioner_id, avg(betyg)::numeric(4,2) AS avg, count(*)::int AS count
-    FROM omdomen WHERE bekraftad IS NOT NULL GROUP BY practitioner_id`;
-  return new Map(rows.map((r) => [r.practitioner_id, { avg: Number(r.avg), count: r.count }]));
+  const rows = await sql<{ practitioner_id: number; avg: string; count: number; category: string; name: string }[]>`
+    SELECT o.practitioner_id, avg(o.betyg)::numeric(4,2) AS avg, count(*)::int AS count, p.category, p.name
+    FROM omdomen o JOIN practitioners p ON p.id = o.practitioner_id
+    WHERE o.bekraftad IS NOT NULL AND p.status = 'publicerad'
+    GROUP BY o.practitioner_id, p.category, p.name`;
+  return new Map(rows.map((r) => [r.practitioner_id, { avg: Number(r.avg), count: r.count, category: r.category, name: r.name }]));
 }
 
 /** Sparar ett obekräftat betyg. Id, eller null om spärren slog till. */
