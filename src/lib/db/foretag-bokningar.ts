@@ -67,13 +67,13 @@ export async function scheduleBookings(email: string, practitionerId: number, fr
 }
 
 /** Vad företaget får göra, och från vilka statusar. */
-const COMPANY_ACTIONS = {
+export const COMPANY_ACTIONS = {
   godkann: { to: "bekraftad", from: ["skickad"] },
   ej_betald: { to: "ej_betald", from: ["skickad"] },
   avboka: { to: "avbokad", from: ["skickad", "bekraftad"] },
 } as const;
 export type CompanyAction = keyof typeof COMPANY_ACTIONS;
-export const isCompanyAction = (v: string): v is CompanyAction => v in COMPANY_ACTIONS;
+export const isCompanyAction = (v: string): v is CompanyAction => Object.hasOwn(COMPANY_ACTIONS, v);
 
 /**
  * Ändrar status – bara om bokningen hör till ett av företagets företag och

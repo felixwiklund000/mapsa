@@ -5,6 +5,8 @@
 // Tiden kontrolleras på nytt här, och databasen stoppar dubbelbokningar.
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { sendBookingMail } from "@/lib/booking-mail";
 import { createBooking, getBookableCompany } from "@/lib/db/bookings";
 import { bookableDates, isDate, isTime } from "@/lib/booking";
 import { currentKund } from "@/lib/kund-auth";
@@ -33,5 +35,6 @@ export async function bookTime(_prev: BookState, f: FormData): Promise<BookState
   });
   if (res === "upptagen") return { error: "Tiden är inte längre ledig – någon kan ha hunnit boka den. Välj en annan tid.", step: "tid" };
   if (res === "ogiltig") return { error: "Det går inte att boka hos företaget just nu." };
+  after(() => sendBookingMail("skickad", res.id));
   redirect(`/boka/klar/${res.id}`);
 }

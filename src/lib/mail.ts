@@ -30,7 +30,7 @@ const SITE = (process.env.SITE_URL || "https://mapsa-eight.vercel.app").replace(
 export type SendPolicy = { confirmation: boolean };
 
 /** Gmail-anslutningen, eller null om uppgifterna saknas. */
-function gmail(): { transport: ReturnType<typeof nodemailer.createTransport>; user: string } | null {
+export function gmail(): { transport: ReturnType<typeof nodemailer.createTransport>; user: string } | null {
   const user = process.env.GMAIL_USER;
   const pass = process.env.GMAIL_APP_PASSWORD;
   if (!user || !pass) {
@@ -157,11 +157,11 @@ ${button_(a.url, "Bekräfta betyget")}
   }
 }
 
-function button_(url: string, text: string): string {
+export function button_(url: string, text: string): string {
   return `<a href="${escapeHtml(url)}" style="display:inline-block;background:#141312;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:13px 22px;border-radius:999px;">${escapeHtml(text)}</a>`;
 }
 
-function shell(inner: string): string {
+export function shell(inner: string): string {
   return `<!doctype html><html lang="sv"><body style="margin:0;background:#ede6d9;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#141312;">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td align="center" style="padding:32px 16px;">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:500px;background:#ffffff;border-radius:20px;">
@@ -317,6 +317,6 @@ export function escapeHtml(s: string): string {
 }
 
 /** En rad, utan radbrytningar (ämnesrader och text får aldrig delas upp). */
-function oneLine(s: string): string {
+export function oneLine(s: string): string {
   return s.replace(/[\r\n\t]+/g, " ").trim();
 }

@@ -193,3 +193,36 @@ export async function cancelKundBooking(id: number, kundId: number): Promise<boo
      RETURNING id`;
   return rows.length === 1;
 }
+
+/** Allt som behövs till mejlen om en bokning: bokningen, kunden och företaget. */
+export type BookingMailData = {
+  id: number;
+  status: BookingStatus;
+  tjanst: string;
+  pris_sek: number;
+  minuter: number;
+  start: Date;
+  slut: Date;
+  swishnummer: string;
+  kund_namn: string;
+  kund_telefon: string | null;
+  kund_mejl: string | null;
+  foretag: string;
+  foretag_mejl: string | null;
+  foretag_telefon: string | null;
+  foretag_adress: string | null;
+};
+
+export async function bookingMailData(id: number): Promise<BookingMailData | null> {
+  const [row] = await db()<BookingMailData[]>`
+    SELECT b.id, b.status, b.tjanst, b.pris_sek, b.minuter, b.start, b.slut, b.swishnummer,
+           b.kund_namn, b.kund_telefon, coalesce(k.mejl, b.kund_mejl) AS kund_mejl,
+           p.name AS foretag, nullif(p.phone, '') AS foretag_telefon, coalesce(p.address, p.area) AS foretag_adress,
+           coalesce(nullif(p.email, ''),
+             (SELECT a.mejl FROM ansokningar a WHERE a.practitioner_id = p.id ORDER BY a.skapad DESC LIMIT 1)) AS foretag_mejl
+      FROM bokningar b
+      JOIN practitioners p ON p.id = b.practitioner_id
+      LEFT JOIN kunder k ON k.id = b.kund_id
+     WHERE b.id = ${id}`;
+  return row ?? null;
+}

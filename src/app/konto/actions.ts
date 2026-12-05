@@ -6,10 +6,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { isBuiltinSlug } from "@/lib/categories";
 import { sniffImage } from "@/lib/image-type";
 import { addImage, deleteImage, getOwnedCompany, makeMainImage, updateCompany } from "@/lib/db/konto";
-import { companySetStatus, isCompanyAction } from "@/lib/db/foretag-bokningar";
+import { COMPANY_ACTIONS, companySetStatus, isCompanyAction } from "@/lib/db/foretag-bokningar";
+import { sendBookingMail } from "@/lib/booking-mail";
 import { removePassword, savePasswordHash } from "@/lib/db/passwords";
 import { hashPassword, PASSWORD_MAX } from "@/lib/password";
 import { newPasswordProblem } from "@/lib/password-rules";
@@ -206,6 +208,7 @@ export async function changeBookingStatus(f: FormData): Promise<void> {
   const action = String(f.get("atgard") ?? "");
   if (!Number.isInteger(id) || id <= 0 || !isCompanyAction(action)) return;
   const ok = await companySetStatus(email, id, action);
+  if (ok) after(() => sendBookingMail(COMPANY_ACTIONS[action].to, id));
   revalidatePath("/konto/bokningar");
   revalidatePath("/konto/schema");
   if (!ok) redirect(`/konto/bokningar?fel=status${f.get("foretag") ? `&id=${encodeURIComponent(String(f.get("foretag")))}` : ""}`);

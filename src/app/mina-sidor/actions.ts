@@ -20,6 +20,8 @@ import {
   setKundHash,
   updateKund,
 } from "@/lib/db/kunder";
+import { after } from "next/server";
+import { sendBookingMail } from "@/lib/booking-mail";
 import { cancelKundBooking } from "@/lib/db/bookings";
 import { sniffImage } from "@/lib/image-type";
 import { cleanKund, isEmail, readKundForm, validateKund } from "@/lib/kund";
@@ -203,6 +205,7 @@ export async function cancelBookingAction(f: FormData): Promise<void> {
   const kundId = await getKundId();
   if (!kundId) redirect(`/mina-sidor/logga-in?tillbaka=${encodeURIComponent(`/mina-sidor/bokningar/${id}`)}`);
   const ok = await cancelKundBooking(id, kundId);
+  if (ok) after(() => sendBookingMail("avbruten", id));
   revalidatePath("/mina-sidor/bokningar");
   revalidatePath("/konto/bokningar");
   revalidatePath("/konto/schema");
