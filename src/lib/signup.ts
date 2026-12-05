@@ -15,6 +15,48 @@ export const FORETAGSFORMER: { id: Foretagsform; name: string; hint: string }[] 
 
 export const DEFAULT_LASAR = "2026/2027";
 
+// ---------- Bokning (steg 5) ----------
+
+export type Bokningstyp = "egen_lank" | "mapsa";
+
+/**
+ * Betalningsmetoder för Mapsas bokningssystem. En ny metod (t.ex. banköverföring)
+ * läggs till som en rad här: id, namn, fältet som ska fyllas i och hur det kontrolleras.
+ */
+export const PAYMENT_METHODS = [
+  {
+    id: "swish",
+    name: "Swish",
+    field: "swishnummer",
+    label: "Swishnummer",
+    placeholder: "070-123 45 67 eller 123 456 78 90",
+    inputMode: "tel",
+    normalize: normalizeSwish,
+    error: "Skriv ett giltigt Swishnummer: mobilnummer (07…) eller företagsnummer (123…), 10 siffror.",
+  },
+] as const satisfies readonly {
+  id: string;
+  name: string;
+  field: keyof SignupFields;
+  label: string;
+  placeholder: string;
+  inputMode: "tel" | "numeric" | "text";
+  normalize: (value: string) => string | null;
+  error: string;
+}[];
+
+export type PaymentMethodId = (typeof PAYMENT_METHODS)[number]["id"];
+
+export function getPaymentMethod(id: string) {
+  return PAYMENT_METHODS.find((m) => m.id === id);
+}
+
+/** Swishnummer utan mellanslag/bindestreck: mobil "07XXXXXXXX" eller företag "123XXXXXXX", annars null. */
+export function normalizeSwish(value: string): string | null {
+  const digits = value.replace(/[\s-]/g, "");
+  return /^(07\d{8}|123\d{7})$/.test(digits) ? digits : null;
+}
+
 export type SignupFields = {
   foretagsform: Foretagsform | "";
   // AB och enskild firma
@@ -37,7 +79,11 @@ export type SignupFields = {
   lng: string;
   tjanst: string;
   pris: string;
-  bokningslank: string;
+  bokningstyp: Bokningstyp | "";
+  bokningslank: string; // vid egen länk
+  mapsaNar: "" | "nu" | "senare"; // vid Mapsas bokningssystem
+  betalningsmetod: PaymentMethodId | ""; // vid "Gör det nu"
+  swishnummer: string;
   kontaktnamn: string;
   mejl: string;
   telefon: string;
@@ -62,7 +108,11 @@ export const EMPTY_SIGNUP: SignupFields = {
   lng: "",
   tjanst: "",
   pris: "",
+  bokningstyp: "",
   bokningslank: "",
+  mapsaNar: "",
+  betalningsmetod: "",
+  swishnummer: "",
   kontaktnamn: "",
   mejl: "",
   telefon: "",
@@ -79,7 +129,7 @@ export const SIGNUP_STEPS: { title: string; fields: (keyof SignupFields)[] }[] =
   { title: "Företaget", fields: ["foretagsnamn", "kategori", "egenKategori"] },
   { title: "Adress", fields: ["adress", "lat", "lng"] },
   { title: "Pris", fields: ["tjanst", "pris"] },
-  { title: "Bokning", fields: ["bokningslank"] },
+  { title: "Bokning", fields: ["bokningstyp", "bokningslank", "mapsaNar", "betalningsmetod", "swishnummer"] },
   { title: "Kontakt", fields: ["kontaktnamn", "mejl", "telefon"] },
 ];
 
@@ -180,8 +230,23 @@ export function validateSignup(f: SignupFields, only?: (keyof SignupFields)[]): 
     const n = Number(f.pris.replace(/\s/g, ""));
     if (!/^\d{1,6}$/.test(f.pris.replace(/\s/g, "")) || n < 1 || n > 100000) e.pris = "Skriv priset i hela kronor.";
   }
-  if (check("bokningslank") && (!normalizeBooking(f.bokningslank) || len(f.bokningslank) > 300))
-    e.bokningslank = "Klistra in länken till din bokning, eller skriv ett telefonnummer.";
+  // Bokning: egen länk (samma kontroll som tidigare) eller Mapsas bokningssystem.
+  if (check("bokningstyp")) {
+    if (f.bokningstyp === "egen_lank") {
+      if (!normalizeBooking(f.bokningslank) || len(f.bokningslank) > 300)
+        e.bokningslank = "Klistra in länken till din bokning, eller skriv ett telefonnummer.";
+    } else if (f.bokningstyp === "mapsa") {
+      if (f.mapsaNar === "nu") {
+        const method = getPaymentMethod(f.betalningsmetod);
+        if (!method) e.betalningsmetod = "Välj hur kunderna ska betala.";
+        else if (!method.normalize(f[method.field])) e[method.field] = method.error;
+      } else if (f.mapsaNar !== "senare") {
+        e.mapsaNar = "Välj om du vill sätta upp bokningen nu eller senare.";
+      }
+    } else {
+      e.bokningstyp = "Välj hur kunderna ska boka.";
+    }
+  }
   if (check("kontaktnamn") && (len(f.kontaktnamn) < 2 || len(f.kontaktnamn) > 80)) e.kontaktnamn = "Skriv ditt namn.";
   if (check("mejl") && (!EMAIL.test(f.mejl.trim()) || len(f.mejl) > 160)) e.mejl = "Skriv en mejladress vi kan nå dig på.";
   if (check("telefon") && f.telefon.trim() && !PHONE.test(f.telefon.trim())) e.telefon = "Kontrollera telefonnumret.";

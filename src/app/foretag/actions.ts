@@ -9,8 +9,8 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { after } from "next/server";
 import { insertApplication, recentApplications, type NewApplication } from "@/lib/db/applications";
 import { sendSignupMails } from "@/lib/mail";
-import { cleanRef, EMPTY_SIGNUP, normalizeBooking, normalizeOrgnr, parseDelagare, validateSignup, type SignupErrors, type SignupFields } from "@/lib/signup";
-import type { CompanyFormDetails } from "@/lib/db/applications";
+import { cleanRef, EMPTY_SIGNUP, getPaymentMethod, normalizeBooking, normalizeOrgnr, normalizeSwish, parseDelagare, validateSignup, type SignupErrors, type SignupFields } from "@/lib/signup";
+import type { BookingDetails, CompanyFormDetails } from "@/lib/db/applications";
 import { resolveCustomCategory } from "@/lib/db/categories";
 
 export type SignupState = { errors: SignupErrors } | null;
@@ -69,6 +69,20 @@ export async function submitSignup(_prev: SignupState, formData: FormData): Prom
           f_skatt: fields.fSkatt === "ja" ? true : fields.fSkatt === "nej" ? false : null,
         };
 
+  // Bara uppgifterna för det valda bokningssättet sparas.
+  const payment = getPaymentMethod(fields.betalningsmetod);
+  const booking: BookingDetails =
+    fields.bokningstyp === "egen_lank"
+      ? { bokningstyp: "egen_lank", bokningslank: normalizeBooking(fields.bokningslank) as string }
+      : fields.mapsaNar === "senare" || !payment
+        ? { bokningstyp: "mapsa", status: "ej_uppsatt" }
+        : {
+            bokningstyp: "mapsa",
+            status: "uppsatt",
+            betalningsmetod: payment.id,
+            swishnummer: payment.id === "swish" ? normalizeSwish(fields.swishnummer) : null,
+          };
+
   const application: NewApplication = {
     form,
     foretagsnamn: fields.foretagsnamn.trim(),
@@ -78,7 +92,7 @@ export async function submitSignup(_prev: SignupState, formData: FormData): Prom
     lng: Number(fields.lng),
     tjanst: fields.tjanst.trim(),
     pris: Number(fields.pris.replace(/\s/g, "")),
-    bokningslank: normalizeBooking(fields.bokningslank) as string,
+    booking,
     kontaktnamn: fields.kontaktnamn.trim(),
     mejl: fields.mejl.trim().toLowerCase(),
     telefon: fields.telefon.trim() || null,

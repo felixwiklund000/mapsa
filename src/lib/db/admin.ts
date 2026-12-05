@@ -22,11 +22,16 @@ export type AdminApplication = {
   adress: string;
   tjanst: string;
   pris: number;
-  bokningslank: string;
+  bokningslank: string | null; // tom vid Mapsas bokningssystem
   kontaktnamn: string;
   mejl: string;
   telefon: string | null;
   kalla: string | null;
+  // Bokning (supabase/bokning.sql) – tomt för äldre anmälningar.
+  bokningstyp: "egen_lank" | "mapsa" | null;
+  mapsa_bokning_status: "ej_uppsatt" | "uppsatt" | null;
+  betalningsmetod: string | null;
+  swishnummer: string | null;
   practitioner_id: number | null;
   practitioner_slug: string | null;
   // Företagsform (supabase/foretagsform.sql) – tomt för äldre anmälningar.
@@ -94,7 +99,8 @@ export async function listApplications(status?: AppStatus, limit = 200): Promise
            a.bokningslank, a.kontaktnamn, a.mejl, a.telefon, a.kalla, a.practitioner_id,
            p.slug AS practitioner_slug,
            a.foretagsform, a.orgnr, a.registrerat_namn, a.f_skatt,
-           a.uf_namn, a.skola_ort, a.delagare, a.larare_namn, a.larare_mejl, a.lasar
+           a.uf_namn, a.skola_ort, a.delagare, a.larare_namn, a.larare_mejl, a.lasar,
+           a.bokningstyp, a.mapsa_bokning_status, a.betalningsmetod, a.swishnummer
       FROM ansokningar a
       LEFT JOIN practitioners p ON p.id = a.practitioner_id
      ${status ? sql`WHERE a.status = ${status}` : sql``}
@@ -158,7 +164,7 @@ export async function approveApplication(id: number): Promise<Approved> {
         lng: number;
         tjanst: string;
         pris: number;
-        bokningslank: string;
+        bokningslank: string | null;
         kontaktnamn: string;
         mejl: string;
         telefon: string | null;
@@ -188,7 +194,7 @@ export async function approveApplication(id: number): Promise<Approved> {
          level, status, consent_at, registered_at)
       VALUES
         (${slug}, ${a.foretagsnamn}, ${a.kategori}, ${nearestArea(a.lat, a.lng)}, ${a.adress}, ${a.lat}, ${a.lng},
-         ${a.bokningslank}, ${a.mejl}, ${a.telefon}, 'grundlistning', 'publicerad', ${a.samtycke_at}, now())
+         ${a.bokningslank ?? ""}, ${a.mejl}, ${a.telefon}, 'grundlistning', 'publicerad', ${a.samtycke_at}, now())
       RETURNING id`;
     await tx`INSERT INTO services (practitioner_id, name, price_sek, sort_order) VALUES (${p.id}, ${a.tjanst}, ${a.pris}, 0)`;
     await tx`UPDATE ansokningar SET status = 'godkand', practitioner_id = ${p.id} WHERE id = ${id}`;

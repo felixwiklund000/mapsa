@@ -14,7 +14,15 @@
 
 import nodemailer from "nodemailer";
 import { getCategory } from "./categories.ts";
-import type { NewApplication } from "./db/applications.ts";
+import type { BookingDetails, NewApplication } from "./db/applications.ts";
+
+/** Bokningen på en rad: länken/telefonnumret, eller Mapsas bokningssystem och dess status. */
+function bookingText(b: BookingDetails, withPayment = false): string {
+  if (b.bokningstyp === "egen_lank") return oneLine(b.bokningslank);
+  if (b.status === "ej_uppsatt") return "Mapsas bokningssystem (sätts upp senare)";
+  const payment = b.betalningsmetod === "swish" ? `Swish ${b.swishnummer ?? ""}`.trim() : b.betalningsmetod;
+  return withPayment ? `Mapsas bokningssystem (${payment})` : "Mapsas bokningssystem";
+}
 
 const SITE = (process.env.SITE_URL || "https://mapsa-eight.vercel.app").replace(/\/$/, "");
 
@@ -176,7 +184,7 @@ export function confirmationMail(a: NewApplication): { subject: string; text: st
     `  ${oneLine(a.foretagsnamn)}`,
     `  ${category} · ${oneLine(a.adress)}`,
     `  ${oneLine(a.tjanst)} – fr. ${price}`,
-    `  Boka: ${oneLine(a.bokningslank)}`,
+    `  Boka: ${bookingText(a.booking)}`,
     "",
     "Vad händer nu?",
     "1. Vi granskar uppgifterna – inom 48 timmar.",
@@ -221,7 +229,7 @@ export function confirmationMail(a: NewApplication): { subject: string; text: st
             <span style="display:inline-block;background:#ff5a1f;color:#ffffff;font-size:14px;font-weight:700;line-height:1;padding:7px 12px;border-radius:999px;">fr. ${e(price)}</span>
             <p style="margin:14px 0 2px;font-size:18px;font-weight:700;">${e(a.foretagsnamn)}</p>
             <p style="margin:0 0 12px;font-size:14px;color:#6f695e;">${e(category)} · ${e(a.adress)}</p>
-            <p style="margin:0;font-size:14px;line-height:1.5;color:#4a4640;">${e(a.tjanst)} – fr. ${e(price)}<br>Boka: <span style="color:#141312;word-break:break-all;">${e(a.bokningslank)}</span></p>
+            <p style="margin:0;font-size:14px;line-height:1.5;color:#4a4640;">${e(a.tjanst)} – fr. ${e(price)}<br>Boka: <span style="color:#141312;word-break:break-all;">${e(bookingText(a.booking))}</span></p>
           </td></tr>
         </table>
 
@@ -267,7 +275,7 @@ function teamText(id: number, a: NewApplication): string {
     `Företag: ${oneLine(a.foretagsnamn)} (${getCategory(a.kategori)?.name ?? a.kategori})`,
     `Adress: ${oneLine(a.adress)}`,
     `Billigaste tjänst: ${oneLine(a.tjanst)}, ${a.pris} kr`,
-    `Bokning: ${oneLine(a.bokningslank)}`,
+    `Bokning: ${bookingText(a.booking, true)}`,
     `Kontakt: ${oneLine(a.kontaktnamn)}, ${a.mejl}${a.telefon ? `, ${oneLine(a.telefon)}` : ""}`,
     a.kalla ? `Källa: ${oneLine(a.kalla)}` : "",
     "",

@@ -12,6 +12,7 @@ import { submitSignup, type SignupState } from "@/app/foretag/actions";
 import { AREAS } from "@/lib/areas";
 import { CATEGORIES } from "@/lib/categories";
 import { CategoryCombo } from "./category-combo";
+import { BookingStep } from "./booking-step";
 import { CompanyFormStep } from "./company-form-step";
 import { EMPTY_SIGNUP, SIGNUP_STEPS, validateSignup, type SignupErrors, type SignupFields } from "@/lib/signup";
 import { LivePreview } from "./live-preview";
@@ -326,31 +327,9 @@ export default function SignupFlow() {
           </fieldset>
 
           {/* 5. Bokning */}
-          <fieldset data-step="4" hidden={step !== 4}>
+          <fieldset data-step="4" hidden={step !== 4} className="space-y-6">
             <legend className="sr-only">Bokning</legend>
-            <label htmlFor="bokningslank" className={label}>
-              Länk till din bokning
-            </label>
-            <input
-              id="bokningslank"
-              name="bokningslank"
-              className={input}
-              value={fields.bokningslank}
-              onChange={(e) => set("bokningslank", e.target.value)}
-              inputMode="url"
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-              placeholder="bokadirekt.se/places/…"
-              aria-invalid={Boolean(errors.bokningslank)}
-              aria-describedby={errors.bokningslank ? "fel-bokningslank" : "bokning-hjalp"}
-              maxLength={300}
-            />
-            {err("bokningslank") ?? (
-              <p id="bokning-hjalp" className="mt-2 text-sm text-muted">
-                Bokadirekt, Fresha, egen hemsida, Instagram – eller ett telefonnummer.
-              </p>
-            )}
+            <BookingStep fields={fields} set={set} errors={errors} err={err} label={label} input={input} />
           </fieldset>
 
           {/* 6. Kontakt */}

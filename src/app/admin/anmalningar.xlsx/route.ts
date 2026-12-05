@@ -61,7 +61,7 @@ export async function GET(request: Request): Promise<Response> {
         adress: string;
         tjanst: string;
         pris: number;
-        bokningslank: string;
+        bokningslank: string | null;
         kontaktnamn: string;
         mejl: string;
         telefon: string | null;
@@ -121,7 +121,7 @@ export async function GET(request: Request): Promise<Response> {
       telefon: r.telefon ?? "",
       kalla: r.kalla ?? "",
     });
-    link(row.getCell("bokningslank"), r.bokningslank);
+    if (r.bokningslank) link(row.getCell("bokningslank"), r.bokningslank);
     link(row.getCell("mejl"), `mailto:${r.mejl}`, r.mejl);
   }
 

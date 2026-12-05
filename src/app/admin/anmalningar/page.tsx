@@ -80,15 +80,7 @@ async function Applications({ searchParams }: { searchParams: PageProps<"/admin/
                 <CompanyFormRows a={a} />
                 <Row icon={<MapPin className="size-4" aria-hidden />} label="Adress">{a.adress}</Row>
                 <Row label="Billigaste tjänst">{a.tjanst}</Row>
-                <Row icon={<ExternalLink className="size-4" aria-hidden />} label="Bokning">
-                  {/^https?:\/\//i.test(a.bokningslank) ? (
-                    <a href={a.bokningslank} target="_blank" rel="noopener noreferrer nofollow" className="break-all underline underline-offset-2">
-                      {a.bokningslank}
-                    </a>
-                  ) : (
-                    <span className="break-all">{a.bokningslank}</span>
-                  )}
-                </Row>
+                <BookingRows a={a} />
                 <Row icon={<Mail className="size-4" aria-hidden />} label="Kontakt">
                   {a.kontaktnamn} ·{" "}
                   <a href={`mailto:${a.mejl}`} className="underline underline-offset-2">
@@ -182,6 +174,37 @@ function CompanyFormRows({ a }: { a: AdminApplication }) {
       <Row label="Registrerat namn">{a.registrerat_namn}</Row>
       <Row label="F-skatt">{a.f_skatt === null ? "Inte angett" : a.f_skatt ? "Ja" : "Nej"}</Row>
     </>
+  );
+}
+
+// Bokning: egen länk/telefon, eller Mapsas bokningssystem med status och betalning.
+function BookingRows({ a }: { a: AdminApplication }) {
+  if (a.bokningstyp === "mapsa") {
+    return (
+      <>
+        <Row icon={<ExternalLink className="size-4" aria-hidden />} label="Bokning">
+          Mapsas bokningssystem · {a.mapsa_bokning_status === "uppsatt" ? "sätts upp nu" : "sätts upp senare"}
+        </Row>
+        {a.betalningsmetod && (
+          <Row label="Betalning">
+            {a.betalningsmetod === "swish" ? "Swish" : a.betalningsmetod}
+            {a.swishnummer ? ` · ${a.swishnummer}` : ""}
+          </Row>
+        )}
+      </>
+    );
+  }
+  const link = a.bokningslank ?? "";
+  return (
+    <Row icon={<ExternalLink className="size-4" aria-hidden />} label="Bokning">
+      {/^https?:\/\//i.test(link) ? (
+        <a href={link} target="_blank" rel="noopener noreferrer nofollow" className="break-all underline underline-offset-2">
+          {link}
+        </a>
+      ) : (
+        <span className="break-all">{link || "–"}</span>
+      )}
+    </Row>
   );
 }
 
