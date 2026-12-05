@@ -6,8 +6,11 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { LoginForm, type LoginState } from "@/components/login-form";
+import { KontoLogin } from "@/components/konto-login";
+import type { PasswordLoginState } from "@/app/konto/logga-in/actions";
 
 type Action = (prev: LoginState, formData: FormData) => Promise<LoginState>;
+type PasswordAction = (prev: PasswordLoginState, formData: FormData) => Promise<PasswordLoginState>;
 type Role = "foretag" | "admin";
 
 const ROLES: { id: Role; label: string }[] = [
@@ -15,7 +18,15 @@ const ROLES: { id: Role; label: string }[] = [
   { id: "admin", label: "Admin" },
 ];
 
-export function LoginChooser({ kontoAction, adminAction }: { kontoAction: Action; adminAction: Action }) {
+export function LoginChooser({
+  kontoAction,
+  kontoPasswordAction,
+  adminAction,
+}: {
+  kontoAction: Action;
+  kontoPasswordAction: PasswordAction;
+  adminAction: Action;
+}) {
   const [role, setRole] = useState<Role>(useSearchParams().get("som") === "admin" ? "admin" : "foretag");
   return (
     <div className="w-full max-w-[420px]">
@@ -34,13 +45,7 @@ export function LoginChooser({ kontoAction, adminAction }: { kontoAction: Action
         ))}
       </div>
       {role === "foretag" ? (
-        <LoginForm
-          key="foretag"
-          action={kontoAction}
-          badge="Mitt företag"
-          intro="Skriv mejladressen du anmälde företaget med, så skickar vi en inloggningslänk. Du hamnar direkt på din sida."
-          placeholder="din@mejl.se"
-        />
+        <KontoLogin key="foretag" linkAction={kontoAction} passwordAction={kontoPasswordAction} />
       ) : (
         <LoginForm key="admin" action={adminAction} badge="Admin" intro="Vi skickar en inloggningslänk till din mejl. Du hamnar direkt i adminpanelen." />
       )}

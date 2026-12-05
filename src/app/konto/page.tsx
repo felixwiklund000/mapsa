@@ -6,7 +6,8 @@ import { KontoShell, KontoSkeleton } from "@/components/konto/konto-shell";
 import { Photo } from "@/components/photo";
 import { PricePill } from "@/components/price-pill";
 import { getCategory } from "@/lib/categories";
-import { kontoOverview } from "@/lib/db/konto";
+import { hasPassword, kontoOverview } from "@/lib/db/konto";
+import { PasswordPanel } from "@/components/konto/password-panel";
 import { requireKonto } from "@/lib/konto-auth";
 import { getPlan } from "@/lib/plans";
 
@@ -20,7 +21,7 @@ export default function KontoHome() {
 
 async function Overview() {
   const email = await requireKonto();
-  const { applications, companies } = await kontoOverview(email);
+  const [{ applications, companies }, passwordSet] = await Promise.all([kontoOverview(email), hasPassword(email)]);
   const pending = applications.filter((a) => a.status !== "godkand");
 
   return (
@@ -120,6 +121,8 @@ async function Overview() {
             </div>
           </Panel>
         )}
+
+        <PasswordPanel email={email} hasPassword={passwordSet} />
 
         {companies.some((c) => getPlan(c.level).stats) && (
           <p className="flex items-center gap-2 text-sm text-muted">

@@ -2,7 +2,8 @@
 // adminpanelen (auth-token.ts) men egen cookie (mapsa_konto, bara /konto) och
 // egna syften, så att inloggningarna aldrig kan blandas ihop.
 //
-// Man loggar in med mejladressen företaget anmälde sig med. Den som är
+// Man loggar in med mejladressen företaget anmälde sig med – med länk på mejl,
+// eller med ett lösenord om man skapat ett (supabase/losenord.sql). Den som är
 // inloggad ser och ändrar bara företag och anmälningar med just den adressen.
 
 import { cookies } from "next/headers";
@@ -23,6 +24,11 @@ export function createKontoLoginToken(email: string, welcome = false): string | 
 export async function startKontoSession(loginToken: string | null): Promise<boolean> {
   const email = verifyToken(loginToken, "konto-login");
   if (!email) return false;
+  return startKontoSessionFor(email);
+}
+
+/** Inloggning efter rätt lösenord (kontrollerat av anroparen). Bara i server actions. */
+export async function startKontoSessionFor(email: string): Promise<boolean> {
   const session = signToken(email, "konto-session", SESSION_TTL_MS);
   if (!session) return false;
   const store = await cookies();

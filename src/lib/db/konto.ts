@@ -177,3 +177,45 @@ export async function makeMainImage(email: string, imageId: number): Promise<voi
     await tx`UPDATE images SET sort_order = 0 WHERE id = ${imageId}`;
   });
 }
+
+// ---------- Lösenord (supabase/losenord.sql) ----------
+
+const MAX_FAILS = 5;
+const LOCK_MINUTES = 15;
+
+export async function hasPassword(email: string): Promise<boolean> {
+  const [row] = await db()<{ finns: boolean }[]>`SELECT EXISTS (SELECT 1 FROM konto_losenord WHERE mejl = ${norm(email)}) AS finns`;
+  return Boolean(row?.finns);
+}
+
+/** Sparar (eller byter) lösenordet. Hashen räknas fram av anroparen. */
+export async function savePasswordHash(email: string, hash: string): Promise<void> {
+  await db()`
+    INSERT INTO konto_losenord (mejl, hash) VALUES (${norm(email)}, ${hash})
+    ON CONFLICT (mejl) DO UPDATE SET hash = EXCLUDED.hash, misslyckade = 0, last_till = NULL, andrad = now()`;
+}
+
+/** Tar bort lösenordet – då loggar man in med mejllänk igen. */
+export async function removePassword(email: string): Promise<void> {
+  await db()`DELETE FROM konto_losenord WHERE mejl = ${norm(email)}`;
+}
+
+/** Hashen och om inloggningen med lösenord är låst just nu. */
+export async function passwordRecord(email: string): Promise<{ hash: string; locked: boolean } | null> {
+  const [row] = await db()<{ hash: string; locked: boolean }[]>`
+    SELECT hash, coalesce(last_till > now(), false) AS locked FROM konto_losenord WHERE mejl = ${norm(email)}`;
+  return row ?? null;
+}
+
+/** Ett fel till. Efter MAX_FAILS i rad låses det i LOCK_MINUTES. */
+export async function recordPasswordFailure(email: string): Promise<void> {
+  await db()`
+    UPDATE konto_losenord SET
+      misslyckade = CASE WHEN misslyckade + 1 >= ${MAX_FAILS} THEN 0 ELSE misslyckade + 1 END,
+      last_till   = CASE WHEN misslyckade + 1 >= ${MAX_FAILS} THEN now() + make_interval(mins => ${LOCK_MINUTES}) ELSE last_till END
+    WHERE mejl = ${norm(email)}`;
+}
+
+export async function recordPasswordSuccess(email: string): Promise<void> {
+  await db()`UPDATE konto_losenord SET misslyckade = 0, last_till = NULL WHERE mejl = ${norm(email)} AND (misslyckade > 0 OR last_till IS NOT NULL)`;
+}

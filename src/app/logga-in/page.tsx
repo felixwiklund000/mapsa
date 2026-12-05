@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { LoginChooser } from "@/components/login-chooser";
-import { requestKontoLink } from "@/app/konto/logga-in/actions";
+import { loginWithPassword, requestKontoLink } from "@/app/konto/logga-in/actions";
 import { requestLoginLink } from "@/app/admin/logga-in/actions";
 
 export const metadata: Metadata = { title: "Logga in" };
@@ -16,7 +16,7 @@ export default function LoginPage() {
       <SiteHeader />
       <main className="page-container flex flex-col items-center pt-6 pb-20 md:pt-14">
         <Suspense fallback={null}>
-          <LoginChooser kontoAction={requestKontoLink} adminAction={requestLoginLink} />
+          <LoginChooser kontoAction={requestKontoLink} kontoPasswordAction={loginWithPassword} adminAction={requestLoginLink} />
         </Suspense>
         <p className="mt-6 text-sm text-muted">
           Inte med än?{" "}

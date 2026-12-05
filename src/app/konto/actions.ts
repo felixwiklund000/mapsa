@@ -7,7 +7,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isBuiltinSlug } from "@/lib/categories";
-import { addImage, deleteImage, getOwnedCompany, makeMainImage, updateCompany } from "@/lib/db/konto";
+import { addImage, deleteImage, getOwnedCompany, makeMainImage, removePassword, savePasswordHash, updateCompany } from "@/lib/db/konto";
+import { hashPassword, passwordProblem, PASSWORD_MAX } from "@/lib/password";
 import { endKontoSession, requireKonto } from "@/lib/konto-auth";
 import { getPlan } from "@/lib/plans";
 import { normalizeBooking, validateSignup, EMPTY_SIGNUP } from "@/lib/signup";
@@ -151,4 +152,25 @@ export async function setMainImage(f: FormData) {
 export async function logoutKonto() {
   await endKontoSession();
   redirect("/logga-in");
+}
+
+export type PasswordState = { ok?: boolean; error?: string; field?: "losenord" | "upprepa" } | null;
+
+/** Skapa eller byt lösenord. Kräver att man är inloggad (t.ex. via mejllänken). */
+export async function setKontoPassword(_prev: PasswordState, f: FormData): Promise<PasswordState> {
+  const email = await requireKonto();
+  const password = String(f.get("losenord") ?? "").slice(0, PASSWORD_MAX + 1);
+  const repeat = String(f.get("upprepa") ?? "");
+  const problem = passwordProblem(password);
+  if (problem) return { error: problem, field: "losenord" };
+  if (password !== repeat) return { error: "Lösenorden är inte likadana.", field: "upprepa" };
+  await savePasswordHash(email, await hashPassword(password));
+  revalidatePath("/konto");
+  return { ok: true };
+}
+
+export async function removeKontoPassword() {
+  const email = await requireKonto();
+  await removePassword(email);
+  revalidatePath("/konto");
 }
