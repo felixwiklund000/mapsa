@@ -4,7 +4,7 @@ import { logout } from "@/app/admin/actions";
 
 // Ramen runt alla adminsidor: samma sidhuvud som företagens sida.
 
-export type AdminPage = "oversikt" | "anmalningar" | "foretag" | "prenumerationer" | "statistik" | "installningar";
+export type AdminPage = "oversikt" | "anmalningar" | "foretag" | "prenumerationer" | "statistik" | "omdomen" | "installningar";
 
 const NAV: { key: AdminPage; href: string; label: string }[] = [
   { key: "oversikt", href: "/admin", label: "Översikt" },
@@ -12,6 +12,7 @@ const NAV: { key: AdminPage; href: string; label: string }[] = [
   { key: "foretag", href: "/admin/foretag", label: "Företag" },
   { key: "prenumerationer", href: "/admin/prenumerationer", label: "Prenumerationer" },
   { key: "statistik", href: "/admin/statistik", label: "Statistik" },
+  { key: "omdomen", href: "/admin/omdomen", label: "Omdömen" },
   { key: "installningar", href: "/admin/installningar", label: "Inställningar" },
 ];
 

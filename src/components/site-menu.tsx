@@ -6,13 +6,14 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { CircleHelp, Map, Menu, Store, X, type LucideIcon } from "lucide-react";
+import { CircleHelp, Map, Menu, Store, Trophy, X, type LucideIcon } from "lucide-react";
 
 type Item = { href: string; label: string; hint?: string; icon: LucideIcon; match?: string };
 
 // Privatpersoner först – det är de som använder Mapsa mest.
 const MAIN: Item[] = [
   { href: "/karta", label: "Kartan", hint: "Hitta och jämför utövare", icon: Map, match: "/karta" },
+  { href: "/topplista", label: "Topplistan", hint: "Favoriterna i varje kategori", icon: Trophy, match: "/topplista" },
   { href: "/foretag", label: "För företag", hint: "Anmäl ditt företag", icon: Store, match: "/foretag" },
 ];
 const QUICK = [
@@ -114,6 +115,8 @@ export function SiteMenu({
                 </li>
               ))}
             </ul>
+
+            <ItemLink item={MAIN[1]} current={current} onClick={close} />
 
             {/* För företag – längre ner, tydligt avskilt */}
             <div className="mx-3 my-2 h-px bg-line" />

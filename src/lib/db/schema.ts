@@ -91,4 +91,5 @@ ALTER TABLE images ENABLE ROW LEVEL SECURITY;
 -- RLS utan regler: Supabases publika API kan varken läsa eller skriva.
 -- Servern skriver direkt via DATABASE_URL.
 ALTER TABLE ansokningar ENABLE ROW LEVEL SECURITY;
+-- Stjärnbetyg (tabellen omdomen) och rättigheterna finns i supabase/omdomen.sql.
 `;

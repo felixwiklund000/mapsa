@@ -10,6 +10,7 @@ import { endSession, requireAdmin } from "@/lib/admin-auth";
 import { createKontoLoginToken } from "@/lib/konto-auth";
 import { sendApprovalMail } from "@/lib/mail";
 import { siteUrl } from "@/lib/site-url";
+import { deleteRating } from "@/lib/db/ratings";
 import {
   approveApplication,
   deleteApplication,
@@ -94,4 +95,12 @@ export async function removeCompany(formData: FormData) {
 export async function logout() {
   await endSession();
   redirect("/admin/logga-in");
+}
+
+// Ta bort ett stjärnbetyg (t.ex. ett misstänkt falskt).
+export async function removeRating(formData: FormData) {
+  await requireAdmin();
+  await deleteRating(idFrom(formData));
+  refresh();
+  revalidatePath("/topplista");
 }

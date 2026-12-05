@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, ChevronDown } from "lucide-react";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { HeroScene } from "@/components/start/hero-scene";
+import { Favorites } from "@/components/start/favorites";
 import { PLANS } from "@/lib/plans";
 
 // Startsidan. Mål: förstå Mapsa på 5 sekunder, boka eller anmäla sig på en
@@ -92,6 +94,11 @@ export default function StartPage() {
             ))}
           </ol>
         </section>
+
+        {/* ---------- Favoriter (bäst betyg per kategori) ---------- */}
+        <Suspense fallback={null}>
+          <Favorites />
+        </Suspense>
 
         {/* ---------- För företag ---------- */}
         <section id="foretag" className="page-container scroll-mt-20">

@@ -13,7 +13,7 @@ export function Logo() {
 
 const NAV = [
   { href: "/karta", label: "Kartan" },
-  { href: "/#sa-funkar-det", label: "Så funkar det" },
+  { href: "/topplista", label: "Topplistan" },
   { href: "/foretag", label: "För företag" },
   { href: "/#fragor", label: "Frågor" },
 ];

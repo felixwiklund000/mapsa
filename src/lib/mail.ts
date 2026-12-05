@@ -97,6 +97,33 @@ ${button_(a.loginUrl, "Logga in på ditt företag")}
   }
 }
 
+/** Bekräftelselänk för ett stjärnbetyg. False om mejlet inte gick iväg. */
+export async function sendRatingConfirmation(to: string, a: { name: string; stars: number; url: string }): Promise<boolean> {
+  const g = gmail();
+  if (!g) return false;
+  const stars = "★".repeat(a.stars) + "☆".repeat(5 - a.stars);
+  const html = shell(`
+<p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#6b6b70;">MAPSA</p>
+<h1 style="margin:0 0 12px;font-size:24px;">Bekräfta ditt betyg</h1>
+<p style="margin:0 0 8px;font-size:15px;line-height:1.55;color:#4a4a4f;">Du gav <strong style="color:#111111;">${escapeHtml(oneLine(a.name))}</strong></p>
+<p style="margin:0 0 24px;font-size:26px;letter-spacing:2px;color:#ff5a1f;">${stars}</p>
+${button_(a.url, "Bekräfta betyget")}
+<p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#6b6b70;">Betyget räknas först när du bekräftat det. Länken gäller i 7 dagar. Var det inte du? Strunta i mejlet.</p>`);
+  try {
+    await g.transport.sendMail({
+      from: { name: "Mapsa UF", address: g.user },
+      to,
+      subject: `Bekräfta ditt betyg på ${oneLine(a.name)}`,
+      text: `Du gav ${oneLine(a.name)} ${a.stars} av 5 stjärnor på Mapsa.\n\nBekräfta betyget (länken gäller i 7 dagar):\n${a.url}\n\nVar det inte du? Strunta i mejlet.`,
+      html,
+    });
+    return true;
+  } catch (err) {
+    console.error("Bekräftelsen för betyget kunde inte skickas", err);
+    return false;
+  }
+}
+
 function button_(url: string, text: string): string {
   return `<a href="${escapeHtml(url)}" style="display:inline-block;background:#141312;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:13px 22px;border-radius:999px;">${escapeHtml(text)}</a>`;
 }

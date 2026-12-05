@@ -3,15 +3,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { ArrowLeft, Clock, Mail, MapPin, Phone, Tag } from "lucide-react";
+import { ArrowLeft, Check, Clock, Mail, MapPin, Phone, Tag, Trophy } from "lucide-react";
 import { Photo } from "@/components/photo";
+import { CategoryTile } from "@/components/category-icon";
+import { RatingBadge } from "@/components/rating/stars";
+import { RatingForm } from "@/components/rating/rating-form";
+import { ratingSummaries } from "@/lib/db/ratings";
+import { isFavorite, rankByCategory } from "@/lib/ranking";
 import { FeaturedBadge } from "@/components/featured-badge";
 import { getPlan } from "@/lib/plans";
 import { formatPrice, lowestPrice } from "@/components/practitioner-row";
 import { SiteHeader } from "@/components/site-header";
 import { kommunFor } from "@/lib/areas";
 import { getCategory } from "@/lib/categories";
-import { getPublishedPractitionerBySlug } from "@/lib/db/practitioners";
+import { getPublishedPractitionerBySlug, listPublishedPractitioners, type PractitionerImage } from "@/lib/db/practitioners";
 import { isExternalUrl, isValidBookingUrl, toVideoEmbedUrl } from "@/lib/urls";
 import { BookingButton } from "@/components/booking-button";
 
@@ -35,7 +40,7 @@ export default function PractitionerPage(props: PageProps<"/utovare/[slug]">) {
       {/* Mobil: ingen header (bakåtknappen ligger överst). Desktop: header med logga. */}
       <SiteHeader className="hidden lg:block" />
       <Suspense fallback={<ProfileSkeleton />}>
-        <Profile params={props.params} />
+        <Profile params={props.params} searchParams={props.searchParams} />
       </Suspense>
     </main>
   );
@@ -45,11 +50,20 @@ export default function PractitionerPage(props: PageProps<"/utovare/[slug]">) {
 // Boka högst upp – sedan tjänster, adress, öppettider och resten. Boka ligger
 // i flödet (inte fast längst ner), så att den aldrig hamnar där kortets
 // "Mer info" låg i vyn innan, och tar inte emot tryck de första 600 ms (tap-guard).
-async function Profile({ params }: { params: PageProps<"/utovare/[slug]">["params"] }) {
+async function Profile({
+  params,
+  searchParams,
+}: {
+  params: PageProps<"/utovare/[slug]">["params"];
+  searchParams: PageProps<"/utovare/[slug]">["searchParams"];
+}) {
   await connection();
   const { slug } = await params;
-  const p = await getPublishedPractitionerBySlug(slug);
+  const [p, all, ratings, sp] = await Promise.all([getPublishedPractitionerBySlug(slug), listPublishedPractitioners(), ratingSummaries(), searchParams]);
   if (!p) notFound();
+  const rating = ratings.get(p.id);
+  const favorite = isFavorite(p, rankByCategory(all, ratings));
+  const thanks = sp.betyg === "tack";
 
   const category = getCategory(p.category);
   const booking = isValidBookingUrl(p.bookingUrl)
@@ -58,32 +72,31 @@ async function Profile({ params }: { params: PageProps<"/utovare/[slug]">["param
   const note = `Mapsa bokar inte åt dig. Du går vidare till ${genitive(p.name)} egen bokning.`;
   const videoUrl = p.level === "vip" ? p.videoUrl : null;
   const price = lowestPrice(p);
-  const image = p.images[0]?.path;
 
   return (
     <article className={`${CONTAINER} pb-16`}>
       <BackLink />
 
-      {/* Bild bara om den finns – ingen tom yta annars. */}
-      {image && <Photo src={image} alt={p.name} category={p.category} eager className="mt-2 aspect-video w-full rounded-ui" />}
-      {/* Fler bilder (Bas och uppåt): en rad att svepa i */}
-      {p.images.length > 1 && (
-        <ul className="scrollbar-none -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" aria-label="Fler bilder">
-          {p.images.slice(1).map((img, i) => (
-            <li key={img.id} className="shrink-0">
-              <Photo src={img.path} alt={`${p.name}, bild ${i + 2}`} category={p.category} className="h-28 w-40 rounded-ui sm:h-32 sm:w-48" />
-            </li>
-          ))}
-        </ul>
-      )}
+      <Gallery images={p.images} name={p.name} category={p.category} />
 
-      <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 ${image ? "mt-5" : "mt-3"}`}>
+      <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1">
         <h1 className="text-2xl font-medium">{p.name}</h1>
         {getPlan(p.level).featured && <FeaturedBadge />}
       </div>
       <p className="mt-1 text-muted">
         {category?.name} · {p.area}
       </p>
+      {(favorite || (rating && rating.count >= 3)) && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <RatingBadge rating={rating} />
+          {favorite && (
+            <Link href="/topplista" className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-sm font-medium text-accent-ink">
+              <Trophy className="size-3.5" strokeWidth={2} aria-hidden />
+              Favorit inom {category?.name.toLowerCase()}
+            </Link>
+          )}
+        </div>
+      )}
       {price !== null && <p className="mt-3 text-base font-medium">fr. {formatPrice(price)}</p>}
 
       {booking ? (
@@ -187,7 +200,57 @@ async function Profile({ params }: { params: PageProps<"/utovare/[slug]">["param
           )}
         </section>
       )}
+      {/* Stjärnbetyg */}
+      <section id="betyg" className="mt-10 scroll-mt-6 rounded-panel bg-fill p-6 sm:p-8" aria-label="Betygsätt">
+        {thanks ? (
+          <p className="flex items-center gap-3 text-base font-medium" role="status">
+            <span className="flex size-8 items-center justify-center rounded-full bg-ink text-white">
+              <Check className="size-4" strokeWidth={2.5} aria-hidden />
+            </span>
+            Tack! Ditt betyg är bekräftat.
+          </p>
+        ) : (
+          <RatingForm slug={p.slug} name={p.name} />
+        )}
+      </section>
     </article>
+  );
+}
+
+// Galleri: en stor bild och upp till två små bredvid (dator), resten i en rad
+// att svepa i. Utan bilder: kategorins ikon på grå yta – aldrig tomt och vitt.
+function Gallery({ images, name, category }: { images: PractitionerImage[]; name: string; category: string }) {
+  if (images.length === 0) {
+    return <CategoryTile category={category} label={name} className="mt-2 aspect-[16/7] w-full rounded-panel" />;
+  }
+  const [first, ...rest] = images;
+  const side = rest.slice(0, 2);
+  const more = rest.slice(2);
+  return (
+    <div className="mt-2">
+      <div className={`grid gap-2 ${side.length ? "sm:grid-cols-3 sm:grid-rows-2" : ""}`}>
+        <a href={first.path} target="_blank" rel="noopener" className={`block overflow-hidden rounded-ui ${side.length ? "sm:col-span-2 sm:row-span-2" : ""}`}>
+          <Photo src={first.path} alt={name} category={category} eager className="aspect-[4/3] h-full w-full rounded-ui transition-transform hover:scale-[1.02] sm:aspect-auto sm:min-h-[320px]" />
+        </a>
+        {side.map((img, i) => (
+          <a key={img.id} href={img.path} target="_blank" rel="noopener" className="hidden overflow-hidden rounded-ui sm:block">
+            <Photo src={img.path} alt={`${name}, bild ${i + 2}`} category={category} className="h-full w-full rounded-ui transition-transform hover:scale-[1.02]" />
+          </a>
+        ))}
+      </div>
+      {/* Mobil: alla övriga bilder i en rad. Dator: bara de som inte får plats ovan. */}
+      {rest.length > 0 && (
+        <ul className={`scrollbar-none -mx-5 mt-2 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0 ${more.length ? "" : "sm:hidden"}`} aria-label="Fler bilder">
+          {rest.map((img, i) => (
+            <li key={img.id} className={`shrink-0 ${i < side.length ? "sm:hidden" : ""}`}>
+              <a href={img.path} target="_blank" rel="noopener" className="block">
+                <Photo src={img.path} alt={`${name}, bild ${i + 2}`} category={category} className="h-28 w-40 rounded-ui sm:h-32 sm:w-48" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 

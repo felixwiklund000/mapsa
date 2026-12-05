@@ -26,7 +26,9 @@ Lägg filen i repot som `docs/hemsida-brief.md`. Claude Code ska läsa den innan
 | `/karta` | Kunder | Kartan. Sök, se priser, boka. |
 | `/foretag` | Företagare | Berättelsen + anmälan i ett flöde |
 | `/foretag/tack` | Företagare | Bekräftelse och vad som händer nu |
-| `/utovare/[slug]` | Kunder | Profil (finns redan) |
+| `/utovare/[slug]` | Kunder | Profil: bildgalleri, tjänster, snittbetyg och stjärnbetyg |
+| `/topplista` | Kunder | Favoriterna i varje kategori, rankat efter snittbetyg |
+| `/omdome/bekrafta` | Kunder | Länken i mejlet som bekräftar ett betyg |
 | `/integritet` | Alla | Integritetspolicy (krävs eftersom vi samlar in uppgifter) |
 | `/karta?visning=1` | Julmarknaden | Visningsläge för skärmen i montern |
 
@@ -43,8 +45,23 @@ Mål: förstå Mapsa på 5 sekunder och boka eller anmäla sig på en minut.
 - **Hero:** etiketten "Nu i Karlskrona", rubriken "Se priset innan du bokar.", en mening och två knappar: **Öppna kartan** (primär) och **Anmäl ditt företag**. På 375 px syns allt utan att man scrollar.
 - **3D-staden** i en grå panel under heron. En stillbild (`public/scen/`) visas först; 3D:n laddas när sidan är klar. Vid reducerad rörelse, sparat data, svag enhet eller utan WebGL visas bara stillbilden. Priserna i staden är exempel.
 - **Så funkar det:** tre steg för den som bokar.
+- **Favoriterna:** etta i varje kategori (från topplistan). Visas bara när någon har minst 3 bekräftade betyg.
 - **För företag:** vad man får, vad det kostar (gratis att komma igång; Bas, Mellan, VIP) och anmälan i tre steg.
 - **Frågor** (fyra) och **sidfot** med kontakt och att Mapsa är ett UF-företag.
+
+## 4b. Stjärnbetyg och topplistan
+
+- **Betyg 1–5 på profilen.** Kunden väljer stjärnor och skriver sin mejl. Vi skickar en länk; betyget räknas först när länken klickats (gäller 7 dagar).
+- **Mot falska betyg** (kunder har ingen inloggning):
+  - ett betyg per mejladress och utövare – ett nytt betyg ersätter det gamla och måste bekräftas igen
+  - mejl och IP sparas bara som hash (HMAC), aldrig i klartext
+  - högst 5 betyg per IP och timme och 10 per mejl och dygn
+  - man kan inte betygsätta sitt eget företag (samma mejl som företagets)
+  - dolt fält mot botar
+  - admin ser alla betyg på `/admin/omdomen` med en IP-kod och kan ta bort betyg
+- **Snittbetyget** visas på profilen från 3 bekräftade betyg.
+- **Topplistan** (`/topplista`): topp 5 per kategori. Rankas efter snittbetyg, vägt mot antal betyg (bayesiskt snitt, så 1 betyg på 5,0 inte slår 20 på 4,8). **Betalnivån påverkar inte rankingen.** Ettan får "Favorit inom …" på profilen.
+- Tabell och funktioner: `supabase/omdomen.sql`.
 
 ## 4. `/karta` – kartan
 

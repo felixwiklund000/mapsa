@@ -44,6 +44,12 @@ Statusfärger (`success`, `danger`, `accent-soft` …) används bara i meddeland
 | `field` | textfält, 52 px |
 | `page-container` | sidbredd 1200 px, marginal 20 px (mobil) / 40 px |
 
+Betyg: `RatingBadge` (★ 4,6 · 12 betyg, visas från 3 betyg), `RatingForm` (fem stjärnor + mejl) och
+`TopListRow` (placering, bild, namn, betyg, pris) på `/topplista` och startsidan.
+
+Profilens bildgalleri: 0 bilder → kategori-ikonen på `fill`; 1 bild → full bredd; 2+ → en stor och två små
+(dator) eller en rad att svepa (mobil).
+
 Sidhuvuden: `SiteHeader` / `SiteFooter` (publika sidor) och `AppHeader` / `AppMain`
 (`/admin`, `/konto`) – logga, menyn i en grå "pill" i mitten och en knapp till höger.
 
