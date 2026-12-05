@@ -78,6 +78,31 @@ ${button_(url, button)}
   }
 }
 
+/** "Glömt lösenord" för kunder (/mina-sidor). False om mejlet inte gick iväg. */
+export async function sendKundResetLink(to: string, url: string): Promise<boolean> {
+  const g = gmail();
+  if (!g) return false;
+  const html = shell(`
+<p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#6f695e;">MINA SIDOR PÅ MAPSA</p>
+<h1 style="margin:0 0 12px;font-size:24px;">Välj ett nytt lösenord</h1>
+<p style="margin:0 0 24px;font-size:15px;line-height:1.55;color:#4a4640;">Tryck på knappen för att välja ett nytt lösenord till ditt konto på Mapsa. Länken gäller i 30 minuter.</p>
+${button_(url, "Välj nytt lösenord")}
+<p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#6f695e;">Bad du inte om det här? Då kan du strunta i mejlet – ditt lösenord ändras inte.</p>`);
+  try {
+    await g.transport.sendMail({
+      from: { name: "Mapsa UF", address: g.user },
+      to,
+      subject: "Välj ett nytt lösenord till Mapsa",
+      text: `Välj ett nytt lösenord till ditt konto på Mapsa (länken gäller i 30 minuter):\n\n${url}\n\nBad du inte om det här? Strunta i mejlet.`,
+      html,
+    });
+    return true;
+  } catch (err) {
+    console.error("Länken för nytt lösenord kunde inte skickas", err);
+    return false;
+  }
+}
+
 /** Mejlet när en anmälan godkänts: företaget ligger på kartan + länk till /konto. */
 export async function sendApprovalMail(a: { to: string; name: string; contact: string; loginUrl: string; profileUrl: string }): Promise<void> {
   const g = gmail();

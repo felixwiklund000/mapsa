@@ -7,6 +7,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isBuiltinSlug } from "@/lib/categories";
+import { sniffImage } from "@/lib/image-type";
 import { addImage, deleteImage, getOwnedCompany, makeMainImage, updateCompany } from "@/lib/db/konto";
 import { removePassword, savePasswordHash } from "@/lib/db/passwords";
 import { hashPassword, PASSWORD_MAX } from "@/lib/password";
@@ -121,7 +122,7 @@ export async function uploadImage(_prev: { error?: string; ok?: boolean } | null
   if (!(file instanceof File) || file.size === 0) return { error: "Välj en bild." };
   if (file.size > 900_000) return { error: "Bilden är för stor. Prova en mindre." };
   const data = Buffer.from(await file.arrayBuffer());
-  const mime = sniff(data);
+  const mime = sniffImage(data);
   if (!mime) return { error: "Bara JPG, PNG eller WebP." };
   const plan = getPlan(company.level);
   const res = await addImage(email, id, mime, data, plan.images);
@@ -129,14 +130,6 @@ export async function uploadImage(_prev: { error?: string; ok?: boolean } | null
   if (res === "nej") return { error: "Hittade inte företaget." };
   refresh(company.slug);
   return { ok: true };
-}
-
-/** Bildtyp från filens första byte (filnamn och uppgiven typ kan vara fel). */
-function sniff(b: Buffer): string | null {
-  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
-  if (b.length > 8 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
-  if (b.length > 12 && b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP") return "image/webp";
-  return null;
 }
 
 export async function removeImage(f: FormData) {
