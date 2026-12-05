@@ -28,7 +28,7 @@ Lägg filen i repot som `docs/hemsida-brief.md`. Claude Code ska läsa den innan
 | `/foretag/tack` | Företagare | Bekräftelse och vad som händer nu |
 | `/utovare/[slug]` | Kunder | Profil: bildgalleri, tjänster, snittbetyg och stjärnbetyg |
 | `/topplista` | Kunder | Favoriterna i varje kategori, rankat efter snittbetyg |
-| `/logga-in` | Företag och admin | Gemensam inloggning: välj Företag eller Admin. Företag loggar in med mejl + lösenord (om de skapat ett på `/konto`) eller med länk på mejlen; admin med länk. Man hamnar direkt på `/konto` eller `/admin` |
+| `/logga-in` | Företag och admin | Gemensam inloggning: välj Företag eller Admin. Båda loggar in med mejl + lösenord (skapas på `/konto` resp. Admin → Inställningar) eller med länk på mejlen. Admin måste dessutom stå i ADMIN_EMAILS. Man hamnar direkt på `/konto` eller `/admin` |
 | `/omdome/bekrafta` | Kunder | Länken i mejlet som bekräftar ett betyg |
 | `/integritet` | Alla | Integritetspolicy (krävs eftersom vi samlar in uppgifter) |
 | `/karta?visning=1` | Julmarknaden | Visningsläge för skärmen i montern |

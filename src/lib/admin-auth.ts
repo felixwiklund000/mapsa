@@ -46,6 +46,12 @@ export function createLoginToken(email: string): string | null {
 export async function startSession(loginToken: string | null): Promise<boolean> {
   const email = verify(loginToken, "login");
   if (!email) return false;
+  return startSessionFor(email);
+}
+
+/** Inloggning efter rätt lösenord. Adressen måste fortfarande stå i ADMIN_EMAILS. */
+export async function startSessionFor(email: string): Promise<boolean> {
+  if (!isAdminEmail(email)) return false;
   const session = signToken(email, "session", SESSION_TTL_MS);
   if (!session) return false;
   const store = await cookies();

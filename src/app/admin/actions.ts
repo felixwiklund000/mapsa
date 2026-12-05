@@ -12,6 +12,9 @@ import { sendApprovalMail } from "@/lib/mail";
 import { siteUrl } from "@/lib/site-url";
 import { deleteRating } from "@/lib/db/ratings";
 import { deleteCustomCategory } from "@/lib/db/categories";
+import { removePassword, savePasswordHash } from "@/lib/db/passwords";
+import { hashPassword, PASSWORD_MAX } from "@/lib/password";
+import { newPasswordProblem, type PasswordState } from "@/lib/password-rules";
 import {
   approveApplication,
   deleteApplication,
@@ -110,5 +113,22 @@ export async function removeCategory(formData: FormData) {
   await requireAdmin();
   const slug = String(formData.get("slug") ?? "").slice(0, 40);
   if (slug) await deleteCustomCategory(slug);
+  revalidatePath("/admin/installningar");
+}
+
+/** Skapa eller byt ditt eget adminlösenord. */
+export async function setAdminPassword(_prev: PasswordState, f: FormData): Promise<PasswordState> {
+  const email = await requireAdmin();
+  const password = String(f.get("losenord") ?? "").slice(0, PASSWORD_MAX + 1);
+  const problem = newPasswordProblem(password, String(f.get("upprepa") ?? ""));
+  if (problem) return problem;
+  await savePasswordHash("admin", email, await hashPassword(password));
+  revalidatePath("/admin/installningar");
+  return { ok: true };
+}
+
+export async function removeAdminPassword() {
+  const email = await requireAdmin();
+  await removePassword("admin", email);
   revalidatePath("/admin/installningar");
 }

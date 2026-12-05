@@ -1,14 +1,25 @@
 "use client";
 
-// Skapa, byta eller ta bort lösenordet på /konto.
+// Skapa, byta eller ta bort lösenordet – på /konto och i adminpanelen.
 
 import { useActionState, useState } from "react";
 import { Check, KeyRound } from "lucide-react";
-import { removeKontoPassword, setKontoPassword, type PasswordState } from "@/app/konto/actions";
-import { PASSWORD_MIN } from "@/lib/password-rules";
+import { PASSWORD_MIN, type PasswordState } from "@/lib/password-rules";
 
-export function PasswordPanel({ email, hasPassword }: { email: string; hasPassword: boolean }) {
-  const [state, action, pending] = useActionState<PasswordState, FormData>(setKontoPassword, null);
+export function PasswordPanel({
+  email,
+  hasPassword,
+  setAction,
+  removeAction,
+  intro,
+}: {
+  email: string;
+  hasPassword: boolean;
+  setAction: (prev: PasswordState, f: FormData) => Promise<PasswordState>;
+  removeAction: () => Promise<void>;
+  intro: string;
+}) {
+  const [state, action, pending] = useActionState<PasswordState, FormData>(setAction, null);
   const [open, setOpen] = useState(!hasPassword);
   // När ett lösenord sparats: stäng formuläret och visa en bekräftelse.
   const [handled, setHandled] = useState<PasswordState>(null);
@@ -35,7 +46,7 @@ export function PasswordPanel({ email, hasPassword }: { email: string; hasPasswo
           <p className="mt-0.5 text-sm text-muted">
             {has
               ? "Du loggar in med mejl och lösenord. Mejllänken fungerar också om du glömmer det."
-              : "Skapa ett lösenord så slipper du vänta på en länk på mejlen varje gång."}
+              : intro}
           </p>
         </div>
         {has && !open && (
@@ -111,7 +122,7 @@ export function PasswordPanel({ email, hasPassword }: { email: string; hasPasswo
       )}
 
       {has && !open && (
-        <form action={removeKontoPassword} className="border-t border-line px-5 py-3">
+        <form action={removeAction} className="border-t border-line px-5 py-3">
           <button type="submit" className="text-sm text-muted underline underline-offset-4 hover:text-ink">
             Ta bort lösenordet och logga bara in med mejllänk
           </button>

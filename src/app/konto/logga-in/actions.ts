@@ -2,9 +2,9 @@
 
 import type { LoginState } from "@/components/login-form";
 import { redirect } from "next/navigation";
-import { kontoExists, passwordRecord, recordPasswordFailure, recordPasswordSuccess } from "@/lib/db/konto";
+import { kontoExists } from "@/lib/db/konto";
 import { createKontoLoginToken, startKontoSessionFor } from "@/lib/konto-auth";
-import { burnPasswordTime, PASSWORD_MAX, verifyPassword } from "@/lib/password";
+import { checkPasswordLogin, LOGIN_FAIL, LOGIN_LOCKED, readLoginForm, type PasswordLoginState } from "@/lib/password-login";
 import { sendLoginLink } from "@/lib/mail";
 import { siteUrl } from "@/lib/site-url";
 
@@ -34,27 +34,13 @@ export async function requestKontoLink(_prev: LoginState, formData: FormData): P
   return { sent: true, email };
 }
 
-export type PasswordLoginState = { email: string; error: string } | null;
-
-const LOGIN_FAIL = "Fel mejladress eller lösenord.";
-
 /** Logga in med mejl och lösenord. Samma svar oavsett om adressen finns. */
 export async function loginWithPassword(_prev: PasswordLoginState, formData: FormData): Promise<PasswordLoginState> {
-  const email = String(formData.get("mejl") ?? "").trim().toLowerCase().slice(0, 200);
-  const password = String(formData.get("losenord") ?? "").slice(0, PASSWORD_MAX);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password) return { email, error: LOGIN_FAIL };
-
-  const record = await passwordRecord(email);
-  if (!record) {
-    await burnPasswordTime(password);
-    return { email, error: LOGIN_FAIL };
-  }
-  if (record.locked) return { email, error: "För många försök. Vänta 15 minuter, eller logga in med länk på mejlen." };
-  if (!(await verifyPassword(password, record.hash))) {
-    await recordPasswordFailure(email);
-    return { email, error: LOGIN_FAIL };
-  }
-  await recordPasswordSuccess(email);
+  const { email, password, valid } = readLoginForm(formData);
+  if (!valid) return { email, error: LOGIN_FAIL };
+  const result = await checkPasswordLogin("konto", email, password);
+  if (result === "last") return { email, error: LOGIN_LOCKED };
+  if (result === "fel") return { email, error: LOGIN_FAIL };
   if (!(await startKontoSessionFor(email))) return { email, error: "Inloggningen är inte inställd just nu." };
   redirect("/konto");
 }

@@ -6,8 +6,10 @@ import { KontoShell, KontoSkeleton } from "@/components/konto/konto-shell";
 import { Photo } from "@/components/photo";
 import { PricePill } from "@/components/price-pill";
 import { getCategory } from "@/lib/categories";
-import { hasPassword, kontoOverview } from "@/lib/db/konto";
-import { PasswordPanel } from "@/components/konto/password-panel";
+import { kontoOverview } from "@/lib/db/konto";
+import { hasPassword } from "@/lib/db/passwords";
+import { PasswordPanel } from "@/components/password-panel";
+import { removeKontoPassword, setKontoPassword } from "./actions";
 import { requireKonto } from "@/lib/konto-auth";
 import { getPlan } from "@/lib/plans";
 
@@ -21,7 +23,7 @@ export default function KontoHome() {
 
 async function Overview() {
   const email = await requireKonto();
-  const [{ applications, companies }, passwordSet] = await Promise.all([kontoOverview(email), hasPassword(email)]);
+  const [{ applications, companies }, passwordSet] = await Promise.all([kontoOverview(email), hasPassword("konto", email)]);
   const pending = applications.filter((a) => a.status !== "godkand");
 
   return (
@@ -122,7 +124,13 @@ async function Overview() {
           </Panel>
         )}
 
-        <PasswordPanel email={email} hasPassword={passwordSet} />
+        <PasswordPanel
+          email={email}
+          hasPassword={passwordSet}
+          setAction={setKontoPassword}
+          removeAction={removeKontoPassword}
+          intro="Skapa ett lösenord så slipper du vänta på en länk på mejlen varje gång."
+        />
 
         {companies.some((c) => getPlan(c.level).stats) && (
           <p className="flex items-center gap-2 text-sm text-muted">

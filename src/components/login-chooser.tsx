@@ -5,9 +5,9 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { LoginForm, type LoginState } from "@/components/login-form";
-import { KontoLogin } from "@/components/konto-login";
-import type { PasswordLoginState } from "@/app/konto/logga-in/actions";
+import type { LoginState } from "@/components/login-form";
+import { PasswordLogin } from "@/components/password-login";
+import type { PasswordLoginState } from "@/lib/password-login";
 
 type Action = (prev: LoginState, formData: FormData) => Promise<LoginState>;
 type PasswordAction = (prev: PasswordLoginState, formData: FormData) => Promise<PasswordLoginState>;
@@ -22,10 +22,12 @@ export function LoginChooser({
   kontoAction,
   kontoPasswordAction,
   adminAction,
+  adminPasswordAction,
 }: {
   kontoAction: Action;
   kontoPasswordAction: PasswordAction;
   adminAction: Action;
+  adminPasswordAction: PasswordAction;
 }) {
   const [role, setRole] = useState<Role>(useSearchParams().get("som") === "admin" ? "admin" : "foretag");
   return (
@@ -45,9 +47,28 @@ export function LoginChooser({
         ))}
       </div>
       {role === "foretag" ? (
-        <KontoLogin key="foretag" linkAction={kontoAction} passwordAction={kontoPasswordAction} />
+        <PasswordLogin
+          key="foretag"
+          linkAction={kontoAction}
+          passwordAction={kontoPasswordAction}
+          texts={{
+            badge: "Mitt företag",
+            intro: "Med mejladressen du anmälde företaget med. Du hamnar direkt på din sida.",
+            linkIntro: "Skriv mejladressen du anmälde företaget med, så skickar vi en inloggningslänk. Väl inne kan du skapa ett lösenord.",
+            placeholder: "din@mejl.se",
+          }}
+        />
       ) : (
-        <LoginForm key="admin" action={adminAction} badge="Admin" intro="Vi skickar en inloggningslänk till din mejl. Du hamnar direkt i adminpanelen." />
+        <PasswordLogin
+          key="admin"
+          linkAction={adminAction}
+          passwordAction={adminPasswordAction}
+          texts={{
+            badge: "Admin",
+            intro: "Du hamnar direkt i adminpanelen.",
+            linkIntro: "Vi skickar en inloggningslänk till din mejl. Väl inne kan du skapa ett lösenord under Inställningar.",
+          }}
+        />
       )}
     </div>
   );

@@ -1,6 +1,8 @@
 "use server";
 
-import { createLoginToken, isAdminEmail } from "@/lib/admin-auth";
+import { redirect } from "next/navigation";
+import { createLoginToken, isAdminEmail, startSessionFor } from "@/lib/admin-auth";
+import { checkPasswordLogin, LOGIN_FAIL, LOGIN_LOCKED, readLoginForm, type PasswordLoginState } from "@/lib/password-login";
 import { sendLoginLink } from "@/lib/mail";
 import { siteUrl } from "@/lib/site-url";
 
@@ -33,4 +35,15 @@ export async function requestLoginLink(_prev: LoginState, formData: FormData): P
   if (!ok && process.env.NODE_ENV !== "production") return { sent: true, email, devLink: url };
   if (!ok) return { sent: false, email, error: "Mejlet kunde inte skickas just nu. Försök igen om en stund." };
   return { sent: true, email };
+}
+
+/** Admin: logga in med mejl och lösenord. Bara adresser i ADMIN_EMAILS släpps in. */
+export async function loginAdminWithPassword(_prev: PasswordLoginState, formData: FormData): Promise<PasswordLoginState> {
+  const { email, password, valid } = readLoginForm(formData);
+  if (!valid) return { email, error: LOGIN_FAIL };
+  const result = await checkPasswordLogin("admin", email, password, isAdminEmail(email));
+  if (result === "last") return { email, error: LOGIN_LOCKED };
+  if (result === "fel") return { email, error: LOGIN_FAIL };
+  if (!(await startSessionFor(email))) return { email, error: "Inloggningen är inte inställd just nu." };
+  redirect("/admin");
 }

@@ -7,7 +7,9 @@ import { adminStats } from "@/lib/db/admin";
 import { listCustomCategoriesForAdmin } from "@/lib/db/categories";
 import { getCategory } from "@/lib/categories";
 import { ActionButton } from "@/components/admin/action-button";
-import { removeCategory } from "../actions";
+import { removeAdminPassword, removeCategory, setAdminPassword } from "../actions";
+import { hasPassword } from "@/lib/db/passwords";
+import { PasswordPanel } from "@/components/password-panel";
 
 export const metadata: Metadata = { title: "Inställningar" };
 
@@ -21,11 +23,20 @@ export default function SettingsPage() {
 
 async function Settings() {
   const email = await requireAdmin();
-  const [stats, categories] = await Promise.all([adminStats(), listCustomCategoriesForAdmin()]);
+  const [stats, categories, passwordSet] = await Promise.all([adminStats(), listCustomCategoriesForAdmin(), hasPassword("admin", email)]);
   const mailReady = Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
 
   return (
     <AdminShell current="installningar" email={email} newCount={stats.nya} title="Inställningar">
+      <div className="mb-6">
+        <PasswordPanel
+          email={email}
+          hasPassword={passwordSet}
+          setAction={setAdminPassword}
+          removeAction={removeAdminPassword}
+          intro="Skapa ett lösenord så loggar du in direkt, utan att vänta på en länk på mejlen."
+        />
+      </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="Admin-konton" description="Kan logga in här. Ändras i Vercel (ADMIN_EMAILS).">
           <ul className="divide-y divide-line text-sm">
