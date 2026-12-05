@@ -62,6 +62,13 @@ async function Done({ params }: { params: PageProps<"/boka/klar/[id]">["params"]
           Till {b.foretag}
         </Link>
       </div>
+      <p className="mt-6 text-center text-sm text-muted">
+        Du hittar bokningen under{" "}
+        <Link href={`/mina-sidor/bokningar/${b.id}`} className="font-medium text-ink underline underline-offset-2">
+          Mina sidor → Bokningar
+        </Link>
+        .
+      </p>
     </>
   );
 }

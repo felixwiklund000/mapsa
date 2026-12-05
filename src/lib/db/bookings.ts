@@ -142,17 +142,54 @@ export type KundBooking = {
   slut: Date;
   swishnummer: string;
   kund_namn: string;
+  skapad: Date;
   foretag: string;
   foretag_slug: string;
   foretag_adress: string | null;
+  foretag_telefon: string | null;
+  /** Har tiden inte passerat än? */
+  kommande: boolean;
 };
 
-/** En bokning – bara om den tillhör kunden. */
+const KUND_BOOKING_COLUMNS = (sql: ReturnType<typeof db>) => sql`
+  b.id, b.status, b.tjanst, b.pris_sek, b.minuter, b.start, b.slut, b.swishnummer, b.kund_namn, b.skapad,
+  p.name AS foretag, p.slug AS foretag_slug, coalesce(p.address, p.area) AS foretag_adress, nullif(p.phone, '') AS foretag_telefon, b.slut >= now() AS kommande`;
+
+/** Bekräftade bokningar vars tid har passerat blir genomförda. */
+async function markKundCompleted(sql: ReturnType<typeof db>, kundId: number): Promise<void> {
+  await sql`UPDATE bokningar SET status = 'genomford' WHERE kund_id = ${kundId} AND status = 'bekraftad' AND slut < now()`;
+}
+
+/** Kundens egen bokning, annars null. */
 export async function getKundBooking(id: number, kundId: number): Promise<KundBooking | null> {
-  const [row] = await db()<KundBooking[]>`
-    SELECT b.id, b.status, b.tjanst, b.pris_sek, b.minuter, b.start, b.slut, b.swishnummer, b.kund_namn,
-           p.name AS foretag, p.slug AS foretag_slug, coalesce(p.address, p.area) AS foretag_adress
+  const sql = db();
+  await markKundCompleted(sql, kundId);
+  const [row] = await sql<KundBooking[]>`
+    SELECT ${KUND_BOOKING_COLUMNS(sql)}
       FROM bokningar b JOIN practitioners p ON p.id = b.practitioner_id
      WHERE b.id = ${id} AND b.kund_id = ${kundId}`;
   return row ?? null;
+}
+
+/** Alla kundens bokningar: kommande först (närmast först), sedan tidigare (senaste först). */
+export async function listKundBookings(kundId: number): Promise<KundBooking[]> {
+  const sql = db();
+  await markKundCompleted(sql, kundId);
+  return sql<KundBooking[]>`
+    SELECT ${KUND_BOOKING_COLUMNS(sql)}
+      FROM bokningar b JOIN practitioners p ON p.id = b.practitioner_id
+     WHERE b.kund_id = ${kundId}
+     ORDER BY (b.slut >= now()) DESC,
+              CASE WHEN b.slut >= now() THEN b.start END ASC,
+              b.start DESC
+     LIMIT 300`;
+}
+
+/** Kunden avbryter sin bokning. Bara den egna och bara när den är skickad eller ej betald. */
+export async function cancelKundBooking(id: number, kundId: number): Promise<boolean> {
+  const rows = await db()`
+    UPDATE bokningar SET status = 'avbruten'
+     WHERE id = ${id} AND kund_id = ${kundId} AND status IN ('skickad', 'ej_betald')
+     RETURNING id`;
+  return rows.length === 1;
 }

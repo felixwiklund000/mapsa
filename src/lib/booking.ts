@@ -138,3 +138,13 @@ export function minutesInSweden(at: Date): number {
   const { time } = formatInSweden(at);
   return toMinutes(time);
 }
+
+/** Förklaring av statusen för kunden (Mina sidor → Bokningar). */
+export const KUND_STATUS_TEXT: Record<BookingStatus, string> = {
+  skickad: "Företaget bekräftar när betalningen kommit in.",
+  bekraftad: "Kontakta företaget om du behöver ändra din bokning.",
+  ej_betald: "Företaget har inte fått din betalning, så tiden är inte bokad. Kontakta företaget om du har swishat.",
+  avbruten: "Du avbröt bokningen.",
+  avbokad: "Företaget har avbokat tiden.",
+  genomford: "Tiden har varit.",
+};

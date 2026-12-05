@@ -20,6 +20,7 @@ import {
   setKundHash,
   updateKund,
 } from "@/lib/db/kunder";
+import { cancelKundBooking } from "@/lib/db/bookings";
 import { sniffImage } from "@/lib/image-type";
 import { cleanKund, isEmail, readKundForm, validateKund } from "@/lib/kund";
 import {
@@ -193,4 +194,17 @@ export async function deleteKundAccount(_prev: KundFormState, f: FormData): Prom
   await deleteKund(id);
   await endKundSession();
   redirect("/mina-sidor/logga-in?raderat=1");
+}
+
+/** Kunden avbryter en egen bokning (bara Skickad eller Ej betald). Tiden blir ledig igen. */
+export async function cancelBookingAction(f: FormData): Promise<void> {
+  const id = Number(f.get("id"));
+  if (!Number.isInteger(id) || id <= 0) return;
+  const kundId = await getKundId();
+  if (!kundId) redirect(`/mina-sidor/logga-in?tillbaka=${encodeURIComponent(`/mina-sidor/bokningar/${id}`)}`);
+  const ok = await cancelKundBooking(id, kundId);
+  revalidatePath("/mina-sidor/bokningar");
+  revalidatePath("/konto/bokningar");
+  revalidatePath("/konto/schema");
+  redirect(`/mina-sidor/bokningar/${id}${ok ? "?avbruten=1" : "?fel=status"}`);
 }
