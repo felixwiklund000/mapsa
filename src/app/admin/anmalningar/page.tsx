@@ -7,7 +7,7 @@ import { ActionButton } from "@/components/admin/action-button";
 import { AdminSkeleton } from "@/components/admin/admin-skeleton";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getCategory } from "@/lib/categories";
-import { adminStats, listApplications, type AppStatus } from "@/lib/db/admin";
+import { adminStats, listApplications, type AdminApplication, type AppStatus } from "@/lib/db/admin";
 import { approve, reject, removeApplication, reopen } from "../actions";
 
 export const metadata: Metadata = { title: "Anmälningar" };
@@ -77,6 +77,7 @@ async function Applications({ searchParams }: { searchParams: PageProps<"/admin/
               </div>
 
               <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+                <CompanyFormRows a={a} />
                 <Row icon={<MapPin className="size-4" aria-hidden />} label="Adress">{a.adress}</Row>
                 <Row label="Billigaste tjänst">{a.tjanst}</Row>
                 <Row icon={<ExternalLink className="size-4" aria-hidden />} label="Bokning">
@@ -144,6 +145,43 @@ async function Applications({ searchParams }: { searchParams: PageProps<"/admin/
         </ul>
       )}
     </AdminShell>
+  );
+}
+
+const FORM_NAMES = { ab: "Aktiebolag (AB)", enskild: "Enskild firma", uf: "UF-företag" } as const;
+
+// Företagsformen och uppgifterna som hör till den (saknas på äldre anmälningar).
+function CompanyFormRows({ a }: { a: AdminApplication }) {
+  if (!a.foretagsform) return null;
+  if (a.foretagsform === "uf") {
+    return (
+      <>
+        <Row label="Företagsform">{FORM_NAMES.uf}</Row>
+        <Row label="UF-företag">{a.uf_namn}</Row>
+        <Row label="Skola och ort">{a.skola_ort}</Row>
+        <Row label="Läsår">{a.lasar}</Row>
+        <Row label="Delägare">{a.delagare?.join(", ")}</Row>
+        <Row label="Kontaktlärare">
+          {a.larare_namn}
+          {a.larare_mejl && (
+            <>
+              {" · "}
+              <a href={`mailto:${a.larare_mejl}`} className="underline underline-offset-2">
+                {a.larare_mejl}
+              </a>
+            </>
+          )}
+        </Row>
+      </>
+    );
+  }
+  return (
+    <>
+      <Row label="Företagsform">{FORM_NAMES[a.foretagsform]}</Row>
+      <Row label="Org.nr">{a.orgnr}</Row>
+      <Row label="Registrerat namn">{a.registrerat_namn}</Row>
+      <Row label="F-skatt">{a.f_skatt === null ? "Inte angett" : a.f_skatt ? "Ja" : "Nej"}</Row>
+    </>
   );
 }
 

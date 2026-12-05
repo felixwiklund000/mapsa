@@ -29,6 +29,17 @@ export type AdminApplication = {
   kalla: string | null;
   practitioner_id: number | null;
   practitioner_slug: string | null;
+  // Företagsform (supabase/foretagsform.sql) – tomt för äldre anmälningar.
+  foretagsform: "ab" | "enskild" | "uf" | null;
+  orgnr: string | null;
+  registrerat_namn: string | null;
+  f_skatt: boolean | null;
+  uf_namn: string | null;
+  skola_ort: string | null;
+  delagare: string[] | null;
+  larare_namn: string | null;
+  larare_mejl: string | null;
+  lasar: string | null;
 };
 
 export type AdminCompany = {
@@ -81,7 +92,9 @@ export async function listApplications(status?: AppStatus, limit = 200): Promise
   return sql<AdminApplication[]>`
     SELECT a.id, a.skapad, a.status, a.foretagsnamn, a.kategori, a.adress, a.tjanst, a.pris,
            a.bokningslank, a.kontaktnamn, a.mejl, a.telefon, a.kalla, a.practitioner_id,
-           p.slug AS practitioner_slug
+           p.slug AS practitioner_slug,
+           a.foretagsform, a.orgnr, a.registrerat_namn, a.f_skatt,
+           a.uf_namn, a.skola_ort, a.delagare, a.larare_namn, a.larare_mejl, a.lasar
       FROM ansokningar a
       LEFT JOIN practitioners p ON p.id = a.practitioner_id
      ${status ? sql`WHERE a.status = ${status}` : sql``}

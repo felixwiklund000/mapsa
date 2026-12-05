@@ -5,7 +5,30 @@
 import blekinge from "./blekinge-geo.json";
 import { customSlug, isBuiltinSlug } from "./categories.ts";
 
+export type Foretagsform = "ab" | "enskild" | "uf";
+
+export const FORETAGSFORMER: { id: Foretagsform; name: string; hint: string }[] = [
+  { id: "ab", name: "Aktiebolag (AB)", hint: "Organisationsnummer och F-skatt" },
+  { id: "enskild", name: "Enskild firma", hint: "Organisationsnummer och F-skatt" },
+  { id: "uf", name: "UF-företag", hint: "Skola, delägare och kontaktlärare" },
+];
+
+export const DEFAULT_LASAR = "2026/2027";
+
 export type SignupFields = {
+  foretagsform: Foretagsform | "";
+  // AB och enskild firma
+  orgnr: string;
+  registreratNamn: string;
+  fSkatt: "" | "ja" | "nej"; // valfritt
+  // UF-företag
+  ufNamn: string;
+  skolaOrt: string;
+  delagare: string; // ett namn per rad
+  lararNamn: string;
+  lararMejl: string;
+  lasar: string;
+  // Fälten som fanns innan
   foretagsnamn: string;
   kategori: string; // en fast kategori, eller "egen" (då gäller egenKategori)
   egenKategori: string;
@@ -21,6 +44,16 @@ export type SignupFields = {
 };
 
 export const EMPTY_SIGNUP: SignupFields = {
+  foretagsform: "",
+  orgnr: "",
+  registreratNamn: "",
+  fSkatt: "",
+  ufNamn: "",
+  skolaOrt: "",
+  delagare: "",
+  lararNamn: "",
+  lararMejl: "",
+  lasar: DEFAULT_LASAR,
   foretagsnamn: "",
   kategori: "",
   egenKategori: "",
@@ -39,6 +72,10 @@ export type SignupErrors = Partial<Record<keyof SignupFields | "samtycke" | "for
 
 /** Stegen i formuläret och vilka fält som hör till vart och ett. */
 export const SIGNUP_STEPS: { title: string; fields: (keyof SignupFields)[] }[] = [
+  {
+    title: "Företagsform",
+    fields: ["foretagsform", "orgnr", "registreratNamn", "fSkatt", "ufNamn", "skolaOrt", "delagare", "lararNamn", "lararMejl", "lasar"],
+  },
   { title: "Företaget", fields: ["foretagsnamn", "kategori", "egenKategori"] },
   { title: "Adress", fields: ["adress", "lat", "lng"] },
   { title: "Pris", fields: ["tjanst", "pris"] },
@@ -65,11 +102,63 @@ export function normalizeBooking(value: string): string | null {
   }
 }
 
+/**
+ * Organisationsnummer med eller utan bindestreck → "NNNNNN-NNNN", eller null om
+ * det inte är giltigt (fel längd eller fel kontrollsiffra enligt Luhn).
+ * För enskild firma är numret personnumret – då godtas även 12 siffror (ÅÅÅÅ…).
+ */
+export function normalizeOrgnr(value: string): string | null {
+  let digits = value.replace(/[\s-]/g, "");
+  if (!/^\d+$/.test(digits)) return null;
+  if (digits.length === 12 && /^(16|18|19|20)/.test(digits)) digits = digits.slice(2);
+  if (digits.length !== 10) return null;
+  let sum = 0;
+  for (let i = 0; i < 10; i++) {
+    let d = Number(digits[i]) * (i % 2 === 0 ? 2 : 1);
+    if (d > 9) d -= 9;
+    sum += d;
+  }
+  if (sum % 10 !== 0) return null;
+  return `${digits.slice(0, 6)}-${digits.slice(6)}`;
+}
+
+/** Delägarna som lista (en per rad, tomma rader bort). */
+export function parseDelagare(value: string): string[] {
+  return value
+    .split("\n")
+    .map((n) => n.trim())
+    .filter(Boolean);
+}
+
+const LASAR = /^(\d{4})\/(\d{4})$/;
+
 /** Kontrollerar de fält som anges (eller alla). Returnerar fel per fält. */
 export function validateSignup(f: SignupFields, only?: (keyof SignupFields)[]): SignupErrors {
   const e: SignupErrors = {};
   const check = (k: keyof SignupFields) => !only || only.includes(k);
   const len = (s: string) => s.trim().length;
+
+  // Företagsform och fälten som hör till den. Fält för en form man inte valt kontrolleras inte.
+  if (check("foretagsform")) {
+    if (f.foretagsform === "ab" || f.foretagsform === "enskild") {
+      if (!f.orgnr.trim()) e.orgnr = "Skriv organisationsnumret.";
+      else if (!normalizeOrgnr(f.orgnr)) e.orgnr = "Organisationsnumret stämmer inte. Kontrollera siffrorna (10 siffror, t.ex. 556677-8899).";
+      if (len(f.registreratNamn) < 2 || len(f.registreratNamn) > 120) e.registreratNamn = "Skriv det registrerade företagsnamnet.";
+      if (f.fSkatt !== "" && f.fSkatt !== "ja" && f.fSkatt !== "nej") e.fSkatt = "Välj ja eller nej.";
+    } else if (f.foretagsform === "uf") {
+      if (len(f.ufNamn) < 2 || len(f.ufNamn) > 120) e.ufNamn = "Skriv UF-företagets namn.";
+      if (len(f.skolaOrt) < 2 || len(f.skolaOrt) > 160) e.skolaOrt = "Skriv skola och ort.";
+      const owners = parseDelagare(f.delagare);
+      if (owners.length === 0) e.delagare = "Lägg till minst en delägare.";
+      else if (owners.length > 20 || owners.some((n) => n.length < 2 || n.length > 80)) e.delagare = "Skriv delägarnas namn (2–80 tecken var, högst 20).";
+      if (len(f.lararNamn) < 2 || len(f.lararNamn) > 80) e.lararNamn = "Skriv kontaktlärarens namn.";
+      if (!EMAIL.test(f.lararMejl.trim()) || len(f.lararMejl) > 160) e.lararMejl = "Skriv kontaktlärarens mejladress.";
+      const m = LASAR.exec(f.lasar.trim());
+      if (!m || Number(m[2]) !== Number(m[1]) + 1) e.lasar = "Skriv läsåret som t.ex. 2026/2027.";
+    } else {
+      e.foretagsform = "Välj företagsform.";
+    }
+  }
 
   if (check("foretagsnamn") && (len(f.foretagsnamn) < 2 || len(f.foretagsnamn) > 80))
     e.foretagsnamn = "Skriv företagets namn.";

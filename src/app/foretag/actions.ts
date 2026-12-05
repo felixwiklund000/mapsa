@@ -9,7 +9,8 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { after } from "next/server";
 import { insertApplication, recentApplications, type NewApplication } from "@/lib/db/applications";
 import { sendSignupMails } from "@/lib/mail";
-import { cleanRef, EMPTY_SIGNUP, normalizeBooking, validateSignup, type SignupErrors, type SignupFields } from "@/lib/signup";
+import { cleanRef, EMPTY_SIGNUP, normalizeBooking, normalizeOrgnr, parseDelagare, validateSignup, type SignupErrors, type SignupFields } from "@/lib/signup";
+import type { CompanyFormDetails } from "@/lib/db/applications";
 import { resolveCustomCategory } from "@/lib/db/categories";
 
 export type SignupState = { errors: SignupErrors } | null;
@@ -29,7 +30,7 @@ export async function submitSignup(_prev: SignupState, formData: FormData): Prom
   const fields = { ...EMPTY_SIGNUP } as SignupFields;
   for (const key of Object.keys(EMPTY_SIGNUP) as (keyof SignupFields)[]) {
     const v = formData.get(key);
-    (fields as Record<string, string>)[key] = typeof v === "string" ? v.slice(0, 400) : "";
+    (fields as Record<string, string>)[key] = typeof v === "string" ? v.slice(0, key === "delagare" ? 2000 : 400) : "";
   }
 
   const errors = validateSignup(fields);
@@ -49,7 +50,27 @@ export async function submitSignup(_prev: SignupState, formData: FormData): Prom
     }
   }
 
+  // Bara uppgifterna för den valda företagsformen sparas.
+  const form: CompanyFormDetails =
+    fields.foretagsform === "uf"
+      ? {
+          foretagsform: "uf",
+          uf_namn: fields.ufNamn.trim(),
+          skola_ort: fields.skolaOrt.trim(),
+          delagare: parseDelagare(fields.delagare),
+          larare_namn: fields.lararNamn.trim(),
+          larare_mejl: fields.lararMejl.trim().toLowerCase(),
+          lasar: fields.lasar.trim(),
+        }
+      : {
+          foretagsform: fields.foretagsform as "ab" | "enskild",
+          orgnr: normalizeOrgnr(fields.orgnr) as string,
+          registrerat_namn: fields.registreratNamn.trim(),
+          f_skatt: fields.fSkatt === "ja" ? true : fields.fSkatt === "nej" ? false : null,
+        };
+
   const application: NewApplication = {
+    form,
     foretagsnamn: fields.foretagsnamn.trim(),
     kategori,
     adress: fields.adress.trim(),

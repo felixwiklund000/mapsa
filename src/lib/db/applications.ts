@@ -3,7 +3,13 @@
 import { getSql } from "./client.ts";
 import type { CategorySlug } from "../categories.ts";
 
+/** Uppgifterna som hör till företagsformen (supabase/foretagsform.sql). */
+export type CompanyFormDetails =
+  | { foretagsform: "ab" | "enskild"; orgnr: string; registrerat_namn: string; f_skatt: boolean | null }
+  | { foretagsform: "uf"; uf_namn: string; skola_ort: string; delagare: string[]; larare_namn: string; larare_mejl: string; lasar: string };
+
 export type NewApplication = {
+  form: CompanyFormDetails;
   foretagsnamn: string;
   kategori: CategorySlug;
   adress: string;
@@ -20,13 +26,21 @@ export type NewApplication = {
 
 export async function insertApplication(a: NewApplication): Promise<number> {
   const sql = getSql();
+  const f = a.form;
+  const company = f.foretagsform === "uf" ? null : f;
+  const uf = f.foretagsform === "uf" ? f : null;
   const [row] = await sql<{ id: number }[]>`
     INSERT INTO ansokningar
       (foretagsnamn, kategori, adress, lat, lng, tjanst, pris, bokningslank,
-       kontaktnamn, mejl, telefon, kalla, samtycke_at)
+       kontaktnamn, mejl, telefon, kalla, samtycke_at,
+       foretagsform, orgnr, registrerat_namn, f_skatt,
+       uf_namn, skola_ort, delagare, larare_namn, larare_mejl, lasar)
     VALUES
       (${a.foretagsnamn}, ${a.kategori}, ${a.adress}, ${a.lat}, ${a.lng}, ${a.tjanst}, ${a.pris},
-       ${a.bokningslank}, ${a.kontaktnamn}, ${a.mejl}, ${a.telefon}, ${a.kalla}, now())
+       ${a.bokningslank}, ${a.kontaktnamn}, ${a.mejl}, ${a.telefon}, ${a.kalla}, now(),
+       ${f.foretagsform}, ${company?.orgnr ?? null}, ${company?.registrerat_namn ?? null}, ${company?.f_skatt ?? null},
+       ${uf?.uf_namn ?? null}, ${uf?.skola_ort ?? null}, ${uf ? uf.delagare : null},
+       ${uf?.larare_namn ?? null}, ${uf?.larare_mejl ?? null}, ${uf?.lasar ?? null})
     RETURNING id`;
   return row.id;
 }

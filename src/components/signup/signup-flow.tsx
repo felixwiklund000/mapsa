@@ -1,6 +1,6 @@
 "use client";
 
-// Anmälan i fem steg ("Lägg upp ditt företag") med levande förhandsvisning.
+// Anmälan i sex steg ("Lägg upp ditt företag") med levande förhandsvisning.
 // Ett enda <form> – stegen döljs bara, så att allt skickas med till servern.
 // Utkastet sparas i localStorage (inom try/catch) så att inget försvinner.
 // Laddas bara i webbläsaren (se signup-section.tsx), därför kan utkastet
@@ -12,6 +12,7 @@ import { submitSignup, type SignupState } from "@/app/foretag/actions";
 import { AREAS } from "@/lib/areas";
 import { CATEGORIES } from "@/lib/categories";
 import { CategoryCombo } from "./category-combo";
+import { CompanyFormStep } from "./company-form-step";
 import { EMPTY_SIGNUP, SIGNUP_STEPS, validateSignup, type SignupErrors, type SignupFields } from "@/lib/signup";
 import { LivePreview } from "./live-preview";
 
@@ -35,7 +36,7 @@ function readDraft(): Draft {
       const fields = { ...EMPTY_SIGNUP };
       for (const k of Object.keys(EMPTY_SIGNUP) as (keyof SignupFields)[]) {
         const v = d.fields?.[k];
-        if (typeof v === "string") (fields as Record<string, string>)[k] = v.slice(0, 400);
+        if (typeof v === "string") (fields as Record<string, string>)[k] = v.slice(0, k === "delagare" ? 2000 : 400);
       }
       const step = Math.min(Math.max(0, Number(d.step) || 0), SIGNUP_STEPS.length - 1);
       return { fields, step };
@@ -166,7 +167,7 @@ export default function SignupFlow() {
             Steg {step + 1} av {SIGNUP_STEPS.length} · {SIGNUP_STEPS[step].title}
           </p>
         </div>
-        <ol className="mt-3 grid grid-cols-5 gap-1.5" aria-hidden="true">
+        <ol className="mt-3 grid grid-cols-6 gap-1.5" aria-hidden="true">
           {SIGNUP_STEPS.map((s, i) => (
             <li key={s.title} className={`h-1.5 rounded-full transition-colors duration-300 ${i <= step ? "bg-accent" : "bg-fill"}`} />
           ))}
@@ -186,8 +187,14 @@ export default function SignupFlow() {
         <input type="hidden" name="kategori" value={fields.kategori} />
 
         <div className="mt-8 min-h-[300px]">
-          {/* 1. Företaget */}
+          {/* 1. Företagsform – och uppgifterna som hör till den */}
           <fieldset data-step="0" hidden={step !== 0} className="space-y-6">
+            <legend className="sr-only">Företagsform</legend>
+            <CompanyFormStep fields={fields} set={set} errors={errors} err={err} label={label} input={input} />
+          </fieldset>
+
+          {/* 2. Företaget */}
+          <fieldset data-step="1" hidden={step !== 1} className="space-y-6">
             <legend className="sr-only">Företaget</legend>
             <div>
               <label htmlFor="foretagsnamn" className={label}>
@@ -260,8 +267,8 @@ export default function SignupFlow() {
             </div>
           </fieldset>
 
-          {/* 2. Adress */}
-          <fieldset data-step="1" hidden={step !== 1}>
+          {/* 3. Adress */}
+          <fieldset data-step="2" hidden={step !== 2}>
             <legend className="sr-only">Adress</legend>
             <AddressField
               value={fields.adress}
@@ -275,8 +282,8 @@ export default function SignupFlow() {
             />
           </fieldset>
 
-          {/* 3. Pris */}
-          <fieldset data-step="2" hidden={step !== 2} className="space-y-6">
+          {/* 4. Pris */}
+          <fieldset data-step="3" hidden={step !== 3} className="space-y-6">
             <legend className="sr-only">Pris</legend>
             <div>
               <label htmlFor="tjanst" className={label}>
@@ -318,8 +325,8 @@ export default function SignupFlow() {
             </div>
           </fieldset>
 
-          {/* 4. Bokning */}
-          <fieldset data-step="3" hidden={step !== 3}>
+          {/* 5. Bokning */}
+          <fieldset data-step="4" hidden={step !== 4}>
             <legend className="sr-only">Bokning</legend>
             <label htmlFor="bokningslank" className={label}>
               Länk till din bokning
@@ -346,8 +353,8 @@ export default function SignupFlow() {
             )}
           </fieldset>
 
-          {/* 5. Kontakt */}
-          <fieldset data-step="4" hidden={step !== 4} className="space-y-6">
+          {/* 6. Kontakt */}
+          <fieldset data-step="5" hidden={step !== 5} className="space-y-6">
             <legend className="sr-only">Kontakt</legend>
             <div>
               <label htmlFor="kontaktnamn" className={label}>
